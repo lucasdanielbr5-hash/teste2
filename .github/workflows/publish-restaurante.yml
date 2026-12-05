@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'restaurante/**'
+      - 'index.html'
       - '.github/workflows/publish-restaurante.yml'
   workflow_dispatch:
 permissions:
@@ -24,10 +25,11 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Prepare site
+      - name: Prepare both independent pages
         run: |
-          mkdir -p _site
-          cp -R restaurante/. _site/
+          mkdir -p _site/restaurante
+          cp index.html _site/index.html
+          cp -R restaurante/. _site/restaurante/
           touch _site/.nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
