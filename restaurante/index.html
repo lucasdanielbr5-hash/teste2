@@ -482,6 +482,7 @@ function applyRoleUI(){
  const management=document.querySelector(".management-nav");if(management)management.style.display=["owner","manager","attendant"].includes(role)?"":"none";
  const promo=document.querySelector(".promo");if(promo)promo.style.display=roleCanManage()?"":"none";
  const op=document.querySelector(".operator");if(op){const n=currentMembership?.display_name||currentUser?.email||"Operador";op.querySelector("b").textContent=n;op.querySelector("small").textContent=(roleNames[role]||"Equipe")+" · "+(currentRestaurant?.name||"Restaurante");op.querySelector(".avatar").textContent=n.slice(0,2).toUpperCase()}
+ const timedConfigButton=document.getElementById("timedConfigButton");if(timedConfigButton)timedConfigButton.style.display=roleCanManage()?"":"none";
  if(role==="kitchen")go("kitchen");else go("sales");
 }
 function showLogin(message){
@@ -583,7 +584,7 @@ document.getElementById("authForm").addEventListener("submit",async e=>{
  finally{btn.disabled=false;btn.textContent="Entrar no Delivro"}
 });
 sb.auth.onAuthStateChange((event)=>{
- if(event==="SIGNED_OUT"){document.body.classList.remove("authenticated");cloudReady=false;currentUser=null;currentMembership=null;currentRestaurant=null;restaurantId=null;if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}}
+ if(event==="SIGNED_OUT"){document.body.classList.remove("authenticated");cloudReady=false;currentUser=null;currentMembership=null;currentRestaurant=null;restaurantId=null;timedServices=[];timedServerOffsetMs=0;if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}}
 });
 function logoutDelivro(){sb.auth.signOut();showLogin()}
 function persist(){/* Os dados operacionais agora são gravados no Supabase. */}
@@ -967,10 +968,9 @@ document.getElementById("timedConfigForm").addEventListener("submit", saveTimedS
 document.getElementById("timedStartForm").addEventListener("submit", submitTimedStart);
 document.getElementById("timedRenewForm").addEventListener("submit", submitTimedRenew);
 if (!timedTicker) timedTicker = setInterval(() => {
-  if (document.getElementById("services")?.classList.contains("active")) {
-    renderTimedResources();
-    syncTimedExpiryIfNeeded();
-  }
+  if (!restaurantId || !roleCanAttend()) return;
+  if (document.getElementById("services")?.classList.contains("active")) renderTimedResources();
+  syncTimedExpiryIfNeeded();
 }, 1000);
 
 bootDelivro();
