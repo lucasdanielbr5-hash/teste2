@@ -245,7 +245,7 @@ main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.
   <section id="dashboard" class="view active">
 <div class="dashboard-hero"><div class="dashboard-hero-copy"><span class="dashboard-kicker">CENTRAL DE OPERAÇÕES</span><h2>Seu estabelecimento, sob controle.</h2><p>Pedidos, caixa e funcionalidades do seu negócio em uma única visão.</p><button class="dashboard-cta" onclick="go('sales')">Abrir atendimento</button></div><div class="dashboard-hero-visual"><span>DELIVRO</span><strong>OPERAÇÃO<br>INTELIGENTE</strong><small>ATENDIMENTO · CAIXA · GESTÃO</small></div></div>
 <div class="dashboard-stats" id="dashboardStats"></div>
-<div class="dashboard-grid"><section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">SERVIÇOS POR TEMPO</span><h3>Sinuca e mesas</h3><p>Veja quem está jogando e quanto tempo resta.</p></div><button onclick="go('services')">Abrir gestão →</button></div><div id="dashboardPool" class="dashboard-pool-grid"><div class="dashboard-empty">Carregando mesas...</div></div></section>
+<div class="dashboard-grid"><section class="dashboard-panel" id="dashboardPoolPanel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">SERVIÇOS POR TEMPO</span><h3>Sinuca e mesas</h3><p>Veja quem está jogando e quanto tempo resta.</p></div><button onclick="go('services')">Abrir gestão →</button></div><div id="dashboardPool" class="dashboard-pool-grid"><div class="dashboard-empty">Carregando mesas...</div></div></section>
 <section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">MOVIMENTO</span><h3>Pedidos recentes</h3><p>Atualizados automaticamente quando a cozinha avança.</p></div><button onclick="go('orders')">Ver pedidos →</button></div><div id="dashboardOrders" class="dashboard-orders"></div></section></div>
 </section>
 <section id="sales" class="view">
@@ -296,10 +296,8 @@ main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.
 </main>
 <aside class="live-rail" id="liveRail" aria-label="Acompanhamento ao vivo">
 <div class="live-rail-head"><div><span class="dashboard-kicker">MONITORAMENTO</span><h2>Operação ao vivo</h2></div><span class="live-indicator"><i></i> AO VIVO</span></div>
-<div class="live-venue"><b>RECURSOS DO ESTABELECIMENTO</b><span id="livePoolSubtitle">Acompanhamento das mesas</span></div>
-<div class="live-mini-stats" id="liveSummary"></div>
-<div class="live-section-head"><b>Mesas agora</b><button onclick="go('services')">Ver todas</button></div><div id="livePoolList" class="live-pool-list"><div class="live-empty">Carregando serviços...</div></div>
-<div class="live-section-head"><b>Pedidos da cozinha</b><button onclick="go('kitchen')">Abrir fila</button></div><div id="liveOrderList" class="live-order-list"></div>
+<div id="livePoolArea"><div class="live-venue"><b>RECURSOS DO ESTABELECIMENTO</b><span id="livePoolSubtitle">Acompanhamento das mesas</span></div><div class="live-mini-stats" id="liveSummary"></div><div class="live-section-head"><b>Mesas e recursos</b><button onclick="go('services')">Ver todos</button></div><div id="livePoolList" class="live-pool-list"><div class="live-empty">Carregando recursos...</div></div></div>
+<div id="liveKitchenArea"><div class="live-section-head"><b>Pedidos da cozinha</b><button onclick="go('kitchen')">Abrir fila</button></div><div id="liveOrderList" class="live-order-list"></div></div>
 <div class="live-foot"><span class="live-dot"></span> Atualizado automaticamente</div></aside>
 
 <div class="modal-backdrop" id="creditSettleModal" onclick="if(event.target===this)closeCreditSettle()"><div class="modal credit-settle-modal"><div class="modal-head"><h2>Quitar fiado</h2><button class="close" onclick="closeCreditSettle()">✕</button></div><div id="creditSettleSummary" class="credit-settle-summary"></div><div class="field"><label>Forma de recebimento</label><select id="creditSettleMethod"><option value="pix">PIX</option><option value="cash">Dinheiro</option><option value="credit">Cartão de crédito</option><option value="debit">Cartão de débito</option><option value="voucher">Vale</option><option value="other">Outro</option></select></div><p class="page-sub">A data original do fiado continuará salva junto com a data da quitação.</p><div class="product-editor-actions"><button class="action" onclick="closeCreditSettle()">Cancelar</button><button class="primary" id="creditSettleButton" onclick="confirmCreditSettle()">Registrar recebimento</button></div></div></div><div class="modal-backdrop" id="timedConfigModal onclick="if(event.target===this)closeTimedModal('timedConfigModal')">
@@ -569,15 +567,15 @@ async function refreshCloudOrders(){
  if(ids.length){
    const [itemResult,paymentResult]=await Promise.all([
      sb.from("order_items").select("id,order_id,product_id,product_name,quantity,unit_price,total").eq("restaurant_id",restaurantId).in("order_id",ids),
-     sb.from("payments").select("order_id,method,amount,status").eq("restaurant_id",restaurantId).in("order_id",ids)
+     sb.from("payments").select("id,order_id,method,amount,status,created_at,paid_at,reference").eq("restaurant_id",restaurantId).in("order_id",ids)
    ]);
    if(itemResult.error)throw itemResult.error;
    if(paymentResult.error)throw paymentResult.error;
    items=itemResult.data||[];payments=paymentResult.data||[];
  }
  data.orders=(rows||[]).map(r=>{
-   const dt=new Date(r.created_at),payment=payments.find(p=>p.order_id===r.id);
-   return {id:Number(r.order_number),dbId:r.id,date:dateKey(dt),time:dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),items:items.filter(i=>i.order_id===r.id).map(i=>({id:i.product_id||i.id,name:i.product_name,qty:Number(i.quantity),price:Number(i.unit_price)})),subtotal:Number(r.subtotal),discount:Number(r.discount),total:Number(r.total),payment:mapPayment(payment?.method),received:Number(r.total),change:0,type:({table:"Mesa",counter:"Balcão",pickup:"Retirada",delivery:"Delivery"})[r.order_type]||"Balcão",customer:r.customer_name||"",whatsapp:r.customer_phone||"",pickupCode:r.pickup_code||("DL-"+String(r.order_number).padStart(3,"0")),status:mapDbStatus(r.status),readyAt:r.ready_at?new Date(r.ready_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",calledAt:r.called_at?new Date(r.called_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",dbStatus:r.status};
+   const dt=new Date(r.created_at),payment=payments.find(p=>p.order_id===r.id),wasFiado=payment?.method==="fiado"||String(payment?.reference||"").startsWith("FIADO:");
+   return {id:Number(r.order_number),dbId:r.id,date:dateKey(dt),time:dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),items:items.filter(i=>i.order_id===r.id).map(i=>({id:i.product_id||i.id,name:i.product_name,qty:Number(i.quantity),price:Number(i.unit_price)})),subtotal:Number(r.subtotal),discount:Number(r.discount),total:Number(r.total),payment:wasFiado?"Fiado"+(payment?.status==="pending"?" em aberto":" · "+mapPayment(payment?.method)):mapPayment(payment?.method),paymentStatus:r.payment_status||payment?.status||"paid",wasFiado,creditCreatedAt:wasFiado?payment?.created_at:null,creditPaidAt:wasFiado?payment?.paid_at:null,received:r.payment_status==="pending"?0:Number(r.total),change:0,type:({table:"Mesa",counter:"Balcão",pickup:"Retirada",delivery:"Delivery"})[r.order_type]||"Balcão",customer:r.customer_name||"",whatsapp:r.customer_phone||"",pickupCode:r.pickup_code||("DL-"+String(r.order_number).padStart(3,"0")),status:!enabledModules.kitchen&&r.status==="completed"?"Concluído":mapDbStatus(r.status),readyAt:r.ready_at?new Date(r.ready_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",calledAt:r.called_at?new Date(r.called_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",dbStatus:r.status};
  });
 }
 async function loadCloudData(){
@@ -650,7 +648,7 @@ async function bootDelivro(){
   if(currentMembership.role==="owner"&&!restaurantSetupComplete)openOnboarding();
   document.getElementById("greeting").textContent=operatorMode==="attendant"?"Atendimento · "+(currentRestaurant?.name||"Restaurante"):"Olá, "+(currentMembership.display_name||"equipe")+"!";
   subscribeRealtime();
-  if(roleCanAttend())loadTimedServices().catch(e=>console.error("Delivro timed services:",e));
+  if(roleCanAttend()&&hasTimedModule())loadTimedServices().catch(e=>console.error("Delivro timed services:",e));if(roleCanAttend()&&enabledModules.fiado)loadCreditLedger().catch(e=>console.error("Delivro credit ledger:",e));
  }catch(err){console.error(err);showLogin("Não foi possível abrir o restaurante: "+(err.message||"erro de conexão"))}
 }
 function openOnboarding(){const n=document.getElementById("onboardTradeName");if(!n.value)n.value=currentRestaurant?.name||"";document.getElementById("onboardingGate").classList.add("open");updateOnboardingStep()}
@@ -871,6 +869,47 @@ async function saveSettings(){
 }
 
 
+async function loadCreditLedger(){
+ if(!restaurantId||!roleCanAttend()||!enabledModules.fiado)return;
+ const root=document.getElementById("creditTable");if(root)root.innerHTML='<tr><td colspan="6">Carregando fiados...</td></tr>';
+ const {data:rows,error}=await sb.from("payments").select("id,order_id,amount,method,status,created_at,paid_at,reference").eq("restaurant_id",restaurantId).order("created_at",{ascending:false});
+ if(error)throw error;
+ const wanted=(rows||[]).filter(p=>p.method==="fiado"||String(p.reference||"").startsWith("FIADO:")||p.reference==="FIADO");
+ const ids=[...new Set(wanted.map(p=>p.order_id))];let orders=[];
+ if(ids.length){const r=await sb.from("orders").select("id,order_number,customer_name,customer_phone,created_at").eq("restaurant_id",restaurantId).in("id",ids);if(r.error)throw r.error;orders=r.data||[]}
+ creditLedger=wanted.map(p=>({...p,order:orders.find(o=>o.id===p.order_id)||null}));renderCreditLedger();
+}
+function creditDate(value){return value?new Date(value).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—"}
+function renderCreditLedger(){
+ const root=document.getElementById("creditTable");if(!root)return;
+ const open=creditLedger.filter(p=>p.method==="fiado"&&p.status==="pending"),paid=creditLedger.filter(p=>p.status==="paid"&&String(p.reference||"").startsWith("FIADO:"));
+ const openValue=open.reduce((s,p)=>s+Number(p.amount||0),0),paidValue=paid.reduce((s,p)=>s+Number(p.amount||0),0);
+ const stats=document.getElementById("creditStats");if(stats)stats.innerHTML=stat("A receber",money(openValue),"Fiados em aberto")+stat("Lançamentos",open.length,"Aguardando pagamento")+stat("Fiados quitados",money(paidValue),"Recebidos posteriormente");
+ root.innerHTML=creditLedger.map(p=>{const o=p.order||{},isOpen=p.method==="fiado"&&p.status==="pending",method=String(p.reference||"").split("quitado via ")[1]||"";
+ return '<tr><td><b>'+esc(o.customer_name||"Cliente sem nome")+'</b><br><small>'+esc(o.customer_phone||"")+'</small></td><td>#'+String(o.order_number||"—")+'</td><td><b>'+money(p.amount)+'</b></td><td>'+creditDate(p.created_at)+'</td><td>'+(isOpen?'<span class="status" style="background:#fff2db;color:#946313">Em aberto</span>':'<span class="credit-paid-label">Quitado em '+creditDate(p.paid_at)+' · '+esc(method||"Recebido")+'</span>')+'</td><td>'+(isOpen?'<button class="credit-row-action" onclick="openCreditSettle(\''+p.id+'\')">Registrar recebimento</button>':'<span class="credit-paid-label">Concluído</span>')+'</td></tr>';
+ }).join("")||'<tr><td colspan="6">Nenhum fiado registrado.</td></tr>';
+}
+function openCreditSettle(paymentId){const p=creditLedger.find(x=>x.id===paymentId);if(!p)return;creditPaymentCurrentId=paymentId;document.getElementById("creditSettleSummary").innerHTML='<b>'+esc(p.order?.customer_name||"Cliente")+' · Pedido #'+String(p.order?.order_number||"—")+'</b><strong>'+money(p.amount)+'</strong><span>Fiado lançado em '+creditDate(p.created_at)+'</span>';document.getElementById("creditSettleMethod").value="pix";document.getElementById("creditSettleModal").classList.add("open")}
+function closeCreditSettle(){document.getElementById("creditSettleModal").classList.remove("open");creditPaymentCurrentId=null}
+async function confirmCreditSettle(){
+ if(!creditPaymentCurrentId)return;const method=document.getElementById("creditSettleMethod").value;
+ if(method==="cash"&&!cashSessionId){toast("Abra o caixa antes de receber fiado em dinheiro.");closeCreditSettle();go("cash");return}
+ const btn=document.getElementById("creditSettleButton");btn.disabled=true;btn.textContent="Registrando...";
+ try{const {data,error}=await sb.functions.invoke("delivro-admin",{body:{action:"settle_credit_sale",restaurant_id:restaurantId,payment_id:creditPaymentCurrentId,payment_method:method,cash_session_id:cashSessionId}});if(error)throw error;if(data?.error)throw new Error(data.error);
+  closeCreditSettle();await loadCloudData();await loadCreditLedger();renderCash();renderOrders();renderReports();renderDashboard();toast("Fiado quitado e recebimento registrado.");
+ }catch(e){toast("Não foi possível quitar: "+e.message)}finally{btn.disabled=false;btn.textContent="Registrar recebimento"}
+}
+function todaysCreditTotal(){return data.orders.filter(o=>o.date===todayKey()&&o.paymentStatus==="pending").reduce((s,o)=>s+Number(o.total||0),0)}
+function saveFeatureSettings(){
+ if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem alterar as funcionalidades.");return}
+ const next={restaurant:document.getElementById("cfgRestaurant").checked,bar:document.getElementById("cfgBar").checked,kitchen:document.getElementById("cfgKitchen").checked,pool:document.getElementById("cfgPool").checked,games:document.getElementById("cfgGames").checked,outdoor:document.getElementById("cfgOutdoor").checked,fiado:document.getElementById("cfgFiado").checked};
+ sb.from("restaurant_settings").update({enabled_modules:next,updated_at:new Date().toISOString()}).eq("restaurant_id",restaurantId).then(async({error})=>{
+  if(error){toast("Não foi possível salvar: "+error.message);return}
+  enabledModules=normalizeEnabledModules(next);renderFeatureSettings();applyRoleUI();
+  if(hasTimedModule())await loadTimedServices().catch(e=>toast("Falha nos serviços: "+e.message));else timedServices=[];
+  if(enabledModules.fiado)await loadCreditLedger();renderDashboard();renderLiveRail();toast("Funcionalidades atualizadas e menu reorganizado.");
+ }).catch(e=>toast("Falha ao salvar as funcionalidades: "+e.message));
+}
 /* ==========================================================
    DELIVRO | SERVIÇOS POR TEMPO
    O banco de dados é a autoridade para início, vencimento e pagamento.
@@ -937,9 +976,13 @@ function poolActionHtml(resource,service){const st=poolResourceState(resource),s
 function renderPoolTile(resource,service){const st=poolResourceState(resource),session=st.session,participant=(session?.participants||[]).map(p=>p.participant_name).filter(Boolean).join(", ");return '<article class="dashboard-pool-tile '+(st.expired?"expired":"")+'"><h4>'+esc(resource.name)+'</h4><p>'+esc(service.name)+' · '+st.label+'</p><strong>'+st.clock+'</strong><p>'+esc(participant||(st.running?"Sessão em andamento":st.expired?"Aguardando novo pagamento":st.maintenance?"Indisponível":timedMoney(service.hourly_price)+" / hora"))+'</p>'+poolActionHtml(resource,service)+'</article>'}
 function renderDashboard(){
  const root=document.getElementById("dashboardStats");if(!root)return;
- const today=data.orders.filter(o=>o.date===todayKey()&&o.status!=="Cancelado"),revenue=today.reduce((sum,o)=>sum+Number(o.total||0),0),prep=today.filter(o=>o.status==="Em preparo").length,ready=today.filter(o=>o.status==="Pronto para retirada").length,resources=getTimedResources(),active=resources.filter(r=>poolResourceState(r).running).length,awaiting=resources.filter(r=>poolResourceState(r).expired).length;
- root.innerHTML=[["Vendas de hoje",money(revenue),"Pedidos não cancelados"],["Pedidos hoje",String(today.length),"Movimento registrado"],["Na cozinha",String(prep+ready),prep+" em preparo · "+ready+" prontos"],["Mesas em uso",String(active+awaiting),awaiting+" aguardando pagamento"]].map(x=>'<article class="dashboard-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><em>'+x[2]+'</em></article>').join("");
- const pool=document.getElementById("dashboardPool");if(pool)pool.innerHTML=resources.length?resources.map(r=>renderPoolTile(r,r.service)).join(""):'<div class="dashboard-empty">Nenhuma mesa cadastrada ainda. Configure a sinuca para acompanhar tempo, pagamentos e disponibilidade por aqui.</div>';
+ const today=data.orders.filter(o=>o.date===todayKey()&&o.status!=="Cancelado"),paid=today.filter(o=>o.paymentStatus!=="pending"),revenue=paid.reduce((s,o)=>s+Number(o.total||0),0),prep=today.filter(o=>o.status==="Em preparo").length,ready=today.filter(o=>o.status==="Pronto para retirada").length,resources=getTimedResources(),active=resources.filter(r=>poolResourceState(r).running).length,awaiting=resources.filter(r=>poolResourceState(r).expired).length;
+ const metrics=[["Recebido hoje",money(revenue),"Valores efetivamente recebidos"],["Pedidos hoje",String(today.length),"Movimento registrado"]];
+ if(enabledModules.kitchen)metrics.push(["Na cozinha",String(prep+ready),prep+" em preparo · "+ready+" prontos"]);
+ if(hasTimedModule())metrics.push(["Recursos em uso",String(active+awaiting),awaiting+" aguardando pagamento"]);
+ if(enabledModules.fiado)metrics.push(["Fiado em aberto",money(todaysCreditTotal()),"Valores a receber"]);
+ root.innerHTML=metrics.map(x=>'<article class="dashboard-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><em>'+x[2]+'</em></article>').join("");
+ const pool=document.getElementById("dashboardPool");if(pool)pool.innerHTML=resources.length?resources.map(r=>renderPoolTile(r,r.service)).join(""):'<div class="dashboard-empty">Nenhum recurso por tempo cadastrado.</div>';
  const orders=document.getElementById("dashboardOrders");if(orders){const recent=data.orders.filter(o=>o.status!=="Cancelado").slice().reverse().slice(0,6);orders.innerHTML=recent.length?recent.map(o=>'<div class="dashboard-order"><div><b>'+esc(o.pickupCode||("#"+o.id))+' · '+esc(o.customer||"Cliente sem nome")+'</b><small>'+esc(o.status||"Em preparo")+' · '+esc(o.time||"")+'</small></div><strong>'+money(o.total)+'</strong></div>').join(""):'<div class="dashboard-empty">Nenhum pedido registrado hoje.</div>'}
 }
 function renderLiveRail(){
@@ -1128,7 +1171,7 @@ function renderTimedResources() {
   renderLiveRail();
 }
 async function loadTimedServices() {
-  if (!restaurantId || !roleCanAttend()) return;
+  if (!restaurantId || !roleCanAttend() || !hasTimedModule()) { timedServices=[];renderDashboard();renderLiveRail();return; }
   const root = document.getElementById("timedServiceGroups");
   if (root && !timedServices.length) root.innerHTML = '<div class="timed-empty">Carregando serviços...</div>';
   const result = await timedInvoke("list");
@@ -1168,10 +1211,9 @@ document.getElementById("timedRenewForm").addEventListener("submit", submitTimed
 document.getElementById("ownerUnlockForm").addEventListener("submit", unlockOwnerMode);
 if (!timedTicker) timedTicker = setInterval(() => {
   if (!restaurantId || !roleCanAttend()) return;
-  renderTimedResources();
-  renderDashboard();
-  renderLiveRail();
-  syncTimedExpiryIfNeeded();
+  if(hasTimedModule())renderTimedResources();
+  renderDashboard();renderLiveRail();
+  if(hasTimedModule())syncTimedExpiryIfNeeded();
 }, 1000);
 
 bootDelivro();
