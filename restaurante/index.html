@@ -253,7 +253,7 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
     </div>
   </section>
   <section id="products" class="view"><h2 class="page-title">Produtos</h2><p class="page-sub">Gerencie os itens disponíveis na frente de caixa.</p><div class="toolbar"><input id="newName" placeholder="Nome do produto"><input id="newPrice" type="number" step=".01" placeholder="Preço (R$)" style="width:120px"><select id="newCat"><option>Lanches</option><option>Pratos</option><option>Bebidas</option><option>Sobremesas</option><option>Porções</option></select><button class="primary" onclick="addProduct()">＋ Adicionar produto</button></div><div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>PRODUTO</th><th>CATEGORIA</th><th>PREÇO</th><th>DISPONIBILIDADE</th><th>AÇÃO</th></tr></thead><tbody id="productTable"></tbody></table></div></div></section>
-  <section id="cash" class="view"><h2 class="page-title">Controle de caixa</h2><p class="page-sub">Acompanhe entradas, movimentações e fechamento do turno.</p><div class="stats" id="cashStats"></div><div id="cashStartRow" class="panel" style="display:none;margin-bottom:15px;border:1px solid #d9cfee"><h3>Caixa fechado</h3><p style="font-size:10px;color:var(--muted)">Abra o turno para começar a registrar pedidos e movimentações. O fundo inicial padrão é de R$ 150,00.</p><button class="primary" onclick="openNewShift()">Abrir caixa e iniciar turno</button></div><div class="cash-grid"><div class="cash-action"><h3>＋ Suprimento</h3><p>Registre a entrada de dinheiro no caixa.</p><input id="supplyValue" type="number" min="0" step=".01" placeholder="Valor em R$"><input id="supplyNote" placeholder="Descrição (opcional)"><button class="primary" onclick="cashMove('suprimento')">Registrar entrada</button></div><div class="cash-action"><h3>− Sangria</h3><p>Registre uma retirada de dinheiro do caixa.</p><input id="withdrawValue" type="number" min="0" step=".01" placeholder="Valor em R$"><input id="withdrawNote" placeholder="Motivo da retirada"><button class="primary" onclick="cashMove('sangria')">Registrar retirada</button></div></div><div class="panel" style="margin-top:15px"><h3>Movimentações do turno</h3><div class="table-wrap"><table class="table"><thead><tr><th>HORÁRIO</th><th>TIPO</th><th>DESCRIÇÃO</th><th>VALOR</th></tr></thead><tbody id="movesTable"></tbody></table></div></div><div class="panel"><h3>Fechamento de caixa</h3><p style="font-size:10px;color:var(--muted)">Confira os valores antes de encerrar o turno. O fechamento gera um resumo imprimível.</p><button class="primary" onclick="closeCash()">Conferir e fechar caixa</button></div></section>
+  <section id="cash" class="view"><h2 class="page-title">Controle de caixa</h2><p class="page-sub">Acompanhe entradas, movimentações e fechamento do turno.</p><div class="stats" id="cashStats"></div><div id="cashStartRow" class="panel" style="display:none;margin-bottom:15px;border:1px solid #d9cfee"><h3>Caixa fechado</h3><p style="font-size:10px;color:var(--muted)">Abra o turno para começar a registrar pedidos e movimentações. O fundo inicial padrão é de R$ 150,00.</p><button class="primary" onclick="openNewShift()">Abrir caixa e iniciar turno</button></div><div class="cash-grid"><div class="cash-action"><h3>＋ Suprimento</h3><p>Registre a entrada de dinheiro no caixa.</p><input id="supplyValue" type="number" min="0" step=".01" placeholder="Valor em R$"><input id="supplyNote" placeholder="Descrição (opcional)"><button class="primary" onclick="cashMove('suprimento')">Registrar entrada</button></div><div class="cash-action"><h3>− Sangria</h3><p>Registre uma retirada de dinheiro do caixa.</p><input id="withdrawValue" type="number" min="0" step=".01" placeholder="Valor em R$"><input id="withdrawNote" placeholder="Motivo da retirada"><button class="primary" onclick="cashMove('sangria')">Registrar retirada</button></div></div><div class="panel" style="margin-top:15px"><h3>Movimentações do turno</h3><div class="table-wrap"><table class="table"><thead><tr><th>HORÁRIO</th><th>TIPO</th><th>DESCRIÇÃO</th><th>VALOR</th></tr></thead><tbody id="movesTable"></tbody></table></div></div><div class="panel" style="margin-top:15px"><h3>Recebimentos de serviços por tempo</h3><div class="table-wrap"><table class="table"><thead><tr><th>ORIGEM</th><th>FORMA</th><th>HORÁRIO</th><th>VALOR</th></tr></thead><tbody id="timedCashReceipts"></tbody></table></div></div><div class="panel"><h3>Fechamento de caixa</h3><p style="font-size:10px;color:var(--muted)">Confira os valores antes de encerrar o turno. O fechamento gera um resumo imprimível.</p><button class="primary" onclick="closeCash()">Conferir e fechar caixa</button></div></section>
   <section id="reports" class="view"><h2 class="page-title">Relatórios</h2><p class="page-sub">Visão geral das vendas e dos meios de pagamento.</p><div class="toolbar no-print"><label style="font-size:10px;align-self:center">Período</label><select id="reportPeriod" onchange="renderReports()"><option value="today">Hoje</option><option value="all">Todo o período</option></select><button class="primary" onclick="window.print()">⇩ Exportar relatório em PDF</button></div><h2 class="print-title">Delivro · Relatório de vendas</h2><div class="stats" id="reportStats"></div><div class="panel"><h3>Vendas por forma de pagamento</h3><div id="paymentReport"></div></div><div class="panel"><h3>Desempenho por produto</h3><div class="table-wrap"><table class="table"><thead><tr><th>PRODUTO</th><th>QUANTIDADE</th><th>FATURAMENTO</th></tr></thead><tbody id="bestProducts"></tbody></table></div></div><div class="panel"><h3>Histórico de vendas</h3><div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>DATA</th><th>PAGAMENTO</th><th>TOTAL</th></tr></thead><tbody id="reportOrders"></tbody></table></div></div><p style="font-size:9px;color:#999">Relatório gerado pelo Delivro · Valores registrados neste restaurante.</p></section>
   <section id="settings" class="view"><h2 class="page-title">Configurações</h2><p class="page-sub">Personalize os dados básicos da operação.</p><div class="panel"><h3>Identificação do estabelecimento</h3><div class="field"><label>Nome do restaurante</label><input id="storeName" value="Delivro Restaurante"></div><div class="field"><label>Nome do operador</label><input id="operatorName" value="Operador"></div><button class="primary" onclick="saveSettings()">Salvar configurações</button></div><div class="panel"><h3>Dados e privacidade</h3><p style="font-size:10px;color:var(--muted);line-height:1.7">Pedidos, produtos, pagamentos e movimentações são armazenados no banco deste restaurante. O acesso é controlado pela conta e pelo perfil de cada funcionário. Os dados de outros restaurantes não aparecem neste ambiente.</p><button class="action" onclick="logoutDelivro()">Sair da conta</button></div></section>
   <section id="services" class="view">
@@ -528,6 +528,7 @@ async function loadCloudData(){
    const {data:session,error:cashError}=await sb.from("cash_sessions").select("id,opening_amount,status,opened_at").eq("restaurant_id",restaurantId).eq("status","open").order("opened_at",{ascending:false}).limit(1).maybeSingle();
    if(!cashError&&session){cashSessionId=session.id;data.cashOpen=true;data.opening=Number(session.opening_amount||0);const {data:moves}=await sb.from("cash_movements").select("id,movement_type,category,description,amount,created_at").eq("restaurant_id",restaurantId).eq("cash_session_id",cashSessionId).order("created_at");data.moves=(moves||[]).map(m=>{const d=new Date(m.created_at);return {dbId:m.id,type:m.movement_type==="out"?"sangria":(m.category==="Serviço por tempo"?"servico":"suprimento"),time:d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),date:dateKey(d),value:Number(m.amount),note:m.description||m.category}})}
  }
+ await loadTimedCashPayments();
 }
 function subscribeRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
@@ -703,13 +704,21 @@ async function cashMove(type){
 function cashBalance(){return data.opening+data.moves.filter(m=>m.type==="suprimento").reduce((s,m)=>s+m.value,0)-data.moves.filter(m=>m.type==="sangria").reduce((s,m)=>s+m.value,0)+data.orders.filter(o=>o.date===todayKey()&&o.payment==="Dinheiro").reduce((s,o)=>s+o.total,0)}
 function closeCash(){
  if(!data.cashOpen||!cashSessionId){toast("Abra o caixa antes de realizar o fechamento.");return}
- let orders=data.orders.filter(o=>o.date===todayKey()),sum=orders.reduce((s,o)=>s+o.total,0),cash=orders.filter(o=>o.payment==="Dinheiro").reduce((s,o)=>s+o.total,0),pix=orders.filter(o=>o.payment==="Pix").reduce((s,o)=>s+o.total,0),cards=orders.filter(o=>["Crédito","Débito"].includes(o.payment)).reduce((s,o)=>s+o.total,0);
- document.getElementById("closeSummary").innerHTML='<div class="total-row"><span>Vendas do dia</span><b>'+orders.length+'</b></div><div class="total-row"><span>Dinheiro</span><b>'+money(cash)+'</b></div><div class="total-row"><span>PIX</span><b>'+money(pix)+'</b></div><div class="total-row"><span>Cartões</span><b>'+money(cards)+'</b></div><div class="total-row grand"><span>Total vendido</span><b>'+money(sum)+'</b></div><p style="font-size:9px;color:#999">Saldo estimado em dinheiro no caixa: '+money(cashBalance())+'</p><button class="action" onclick="endShift()">Encerrar turno</button>';
+ const orders=data.orders.filter(o=>o.date===todayKey());
+ const orderSum=orders.reduce((s,o)=>s+o.total,0);
+ const serviceSum=timedCashPayments.reduce((s,p)=>s+Number(p.amount||0),0);
+ const cash=orders.filter(o=>o.payment==="Dinheiro").reduce((s,o)=>s+o.total,0)+timedCashPayments.filter(p=>p.payment_method==="cash").reduce((s,p)=>s+Number(p.amount||0),0);
+ const pix=orders.filter(o=>o.payment==="Pix").reduce((s,o)=>s+o.total,0)+timedCashPayments.filter(p=>p.payment_method==="pix").reduce((s,p)=>s+Number(p.amount||0),0);
+ const cards=orders.filter(o=>["Crédito","Débito"].includes(o.payment)).reduce((s,o)=>s+o.total,0)+timedCashPayments.filter(p=>["credit","debit"].includes(p.payment_method)).reduce((s,p)=>s+Number(p.amount||0),0);
+ const sum=orderSum+serviceSum;
+ document.getElementById("closeSummary").innerHTML='<div class="total-row"><span>Pedidos registrados</span><b>'+orders.length+'</b></div><div class="total-row"><span>Recebimentos de serviços</span><b>'+money(serviceSum)+'</b></div><div class="total-row"><span>Dinheiro</span><b>'+money(cash)+'</b></div><div class="total-row"><span>PIX</span><b>'+money(pix)+'</b></div><div class="total-row"><span>Cartões</span><b>'+money(cards)+'</b></div><div class="total-row grand"><span>Total recebido</span><b>'+money(sum)+'</b></div><p style="font-size:9px;color:#999">Saldo estimado em dinheiro no caixa: '+money(cashBalance())+'</p><button class="action" onclick="endShift()">Encerrar turno</button>';
  document.getElementById("closeModal").classList.add("open");
 }
 function renderCash(){
- document.getElementById("cashStats").innerHTML=stat("Fundo de abertura",money(data.opening),"Valor inicial")+stat("Saldo estimado em dinheiro",money(cashBalance()),data.cashOpen?"Caixa aberto":"Caixa fechado")+stat("Status",data.cashOpen?"Aberto":"Fechado",data.cashOpen?"Turno em andamento":"Turno encerrado");
- document.getElementById("movesTable").innerHTML=data.moves.slice().reverse().map(m=>'<tr><td>'+m.time+'</td><td>'+(m.type==="sangria"?"Sangria":"Suprimento")+'</td><td>'+esc(m.note)+'</td><td><b>'+money(m.value)+'</b></td></tr>').join("")||'<tr><td colspan="4">Nenhuma movimentação registrada.</td></tr>';
+ const timedTotal=timedCashPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ document.getElementById("cashStats").innerHTML=stat("Fundo de abertura",money(data.opening),"Valor inicial")+stat("Saldo estimado em dinheiro",money(cashBalance()),data.cashOpen?"Caixa aberto":"Caixa fechado")+stat("Serviços por tempo",money(timedTotal),"Recebidos neste turno")+stat("Status",data.cashOpen?"Aberto":"Fechado",data.cashOpen?"Turno em andamento":"Turno encerrado");
+ document.getElementById("movesTable").innerHTML=data.moves.slice().reverse().map(m=>'<tr><td>'+m.time+'</td><td>'+(m.type==="sangria"?"Sangria":m.type==="servico"?"Serviço por tempo":"Suprimento")+'</td><td>'+esc(m.note)+'</td><td><b>'+money(m.value)+'</b></td></tr>').join("")||'<tr><td colspan="4">Nenhuma movimentação registrada.</td></tr>';
+ renderTimedCashReceipts();
  const start=document.getElementById("cashStartRow");if(start)start.style.display=data.cashOpen?"none":"block";
 }
 async function endShift(){
@@ -724,7 +733,7 @@ async function openNewShift(){
  if(!confirm("Abrir novo turno com fundo de R$ 150,00?"))return;
  const {data:row,error}=await sb.from("cash_sessions").insert({restaurant_id:restaurantId,opened_by:currentUser.id,opening_amount:150,status:"open"}).select().single();
  if(error){toast("Não foi possível abrir o caixa: "+error.message);return}
- cashSessionId=row.id;data.cashOpen=true;data.opening=150;data.moves=[];renderCash();document.getElementById("closeModal").classList.remove("open");toast("Novo turno aberto");
+ cashSessionId=row.id;data.cashOpen=true;data.opening=150;data.moves=[];await loadTimedCashPayments();renderCash();document.getElementById("closeModal").classList.remove("open");toast("Novo turno aberto");
 }
 async function saveSettings(){
  if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem alterar configurações.");return}
@@ -741,12 +750,34 @@ async function saveSettings(){
    O banco de dados é a autoridade para início, vencimento e pagamento.
    ========================================================== */
 let timedServices = [];
+let timedCashPayments = [];
 let timedNotifiedSessionIds = new Set();
 let timedServerOffsetMs = 0;
 let timedConfigEditingId = null;
 let timedTicker = null;
 let timedExpirySyncBusy = false;
 let timedLastExpirySync = 0;
+
+async function loadTimedCashPayments() {
+  timedCashPayments = [];
+  if (!restaurantId || !cashSessionId) return;
+  const { data, error } = await sb.from("service_session_payments")
+    .select("id,amount,payment_method,paid_at,charge_id")
+    .eq("restaurant_id", restaurantId)
+    .eq("cash_session_id", cashSessionId)
+    .order("paid_at", { ascending: true });
+  if (error) throw error;
+  timedCashPayments = data || [];
+}
+function renderTimedCashReceipts() {
+  const body = document.getElementById("timedCashReceipts");
+  if (!body) return;
+  const labels = {pix:"PIX",cash:"Dinheiro",credit:"Crédito",debit:"Débito",voucher:"Vale",other:"Outro"};
+  body.innerHTML = timedCashPayments.slice().reverse().map(p => {
+    const d = new Date(p.paid_at);
+    return '<tr><td>Serviço por tempo</td><td>'+(labels[p.payment_method]||"Outro")+'</td><td>'+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</td><td><b>'+money(Number(p.amount))+'</b></td></tr>';
+  }).join("") || '<tr><td colspan="4">Nenhum recebimento de serviço neste turno.</td></tr>';
+}
 
 async function timedInvoke(action, payload = {}) {
   const { data, error } = await sb.functions.invoke("delivro-services", {
@@ -845,6 +876,7 @@ async function submitTimedStart(event) {
     });
     closeTimedModal("timedStartModal");
     await loadTimedServices();
+    await loadTimedCashPayments();
     renderCash();
     toast("Pagamento registrado. A primeira hora foi liberada.");
   } catch (error) {
@@ -876,6 +908,7 @@ async function submitTimedRenew(event) {
     });
     closeTimedModal("timedRenewModal");
     await loadTimedServices();
+    await loadTimedCashPayments();
     renderCash();
     toast("Pagamento registrado. Mais uma hora liberada.");
   } catch (error) {
