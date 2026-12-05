@@ -139,8 +139,21 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 .home-ticket-actions .home-detail-action{background:#f0edf5;color:#5d536b}
 @media(max-width:760px){.home-ticket-actions{width:100%}.home-ticket-actions button{flex:1}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.auth-gate{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 80% 10%,#4d347d 0,#211044 48%,#160b26 100%)}.auth-card{width:min(430px,100%);background:#fff;border-radius:24px;padding:34px;box-shadow:0 28px 90px #0004}.auth-brand{font:700 28px 'Playfair Display',serif;color:#211044;margin-bottom:28px}.auth-brand span{color:#805cf0}.auth-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#6842d8}.auth-card h1{font:800 25px 'DM Sans',sans-serif;letter-spacing:-.8px;color:#211b2d;margin:8px 0}.auth-card p{font-size:12px;color:#827a8f;line-height:1.7;margin:0 0 20px}.auth-field{display:grid;gap:7px;margin:14px 0}.auth-field label{font-size:11px;font-weight:800;color:#5d536c}.auth-field input{width:100%;padding:13px 14px;border:1px solid #e7e1ef;border-radius:12px;font:13px 'DM Sans',sans-serif}.auth-btn{width:100%;background:#6842d8;color:#fff;padding:14px;border-radius:12px;font-weight:800;margin-top:8px}.auth-error{display:none;background:#fff0f0;color:#a33b42;padding:12px;border-radius:10px;font-size:12px;margin:0 0 14px}.auth-link{text-align:center;margin-top:20px;font-size:11px;color:#8b8498}.auth-link a{color:#6842d8;font-weight:800;text-decoration:none}body:not(.authenticated) .app{display:none!important}body.authenticated #authGate{display:none!important}
+</style>
 </head>
 <body>
+<section id="authGate" class="auth-gate"><div class="auth-card">
+<div class="auth-brand">Delivro<span>.</span></div><div class="auth-kicker">ACESSO AO RESTAURANTE</div>
+<h1>Entre na operação</h1><p>Use o e-mail e a senha fornecidos pelo administrador do seu restaurante. Cada conta acessa somente o estabelecimento ao qual está vinculada.</p>
+<div id="authError" class="auth-error"></div>
+<form id="authForm"><div class="auth-field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="username" required placeholder="voce@restaurante.com.br"></div>
+<div class="auth-field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" required placeholder="Sua senha"></div>
+<button class="auth-btn" id="authSubmit">Entrar no Delivro</button></form>
+<div class="auth-link">Precisa gerenciar a equipe? <a href="./portal.html">Acessar central de gestão</a></div>
+</div></section>
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand">Delivro<span>.</span></div>
@@ -243,7 +256,7 @@ const defaults=[
 {id:8,name:'Brownie com sorvete',cat:'Sobremesas',price:16.9,emoji:'🍨',image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700&auto=format&fit=crop&q=85',bg:'#eddfd5'},
 {id:9,name:'Anéis de cebola',cat:'Porções',price:19.9,emoji:'🧅',image:'https://images.unsplash.com/photo-1639024471283-03518883512d?w=700&auto=format&fit=crop&q=85',bg:'#f0e5d2'}
 ];
-let data=JSON.parse(localStorage.getItem('delivroData')||'null')||{products:defaults,orders:[],moves:[],cashOpen:true,opening:150,settings:{store:'Delivro Restaurante',operator:'Operador'}};
+let data={products:[],orders:[],moves:[],cashOpen:false,opening:0,settings:{store:'Delivro',operator:'Operador'}};
 let cart=[],category='Todos',discount=0,orderType='Mesa',selectedPayment='Pix',orderCount=1;
 function persist(){localStorage.setItem('delivroData',JSON.stringify(data))}
 function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
@@ -338,7 +351,270 @@ function printClose(){window.print()}
 function renderReports(){let all=data.orders,period=document.getElementById('reportPeriod')?.value||'today',orders=period==='today'?all.filter(o=>o.date===todayKey()):all,totalV=orders.reduce((s,o)=>s+o.total,0),avg=orders.length?totalV/orders.length:0;document.getElementById('reportStats').innerHTML=stat('Faturamento',money(totalV),'No período selecionado')+stat('Pedidos',orders.length,'Vendas concluídas')+stat('Ticket médio',money(avg),'Média por pedido');let pays=['Pix','Crédito','Débito','Dinheiro'];document.getElementById('paymentReport').innerHTML=pays.map(p=>{let n=orders.filter(o=>o.payment===p).reduce((s,o)=>s+o.total,0),pct=totalV?n/totalV*100:0;return '<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px"><b>'+p+'</b><span>'+money(n)+' · '+pct.toFixed(1)+'%</span></div><div style="height:8px;background:#f0edf5;border-radius:9px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#6842d8,#a58cf0);border-radius:9px"></div></div></div>'}).join('');let map={};orders.forEach(o=>o.items.forEach(i=>{map[i.name]??={qty:0,total:0};map[i.name].qty+=i.qty;map[i.name].total+=i.qty*i.price}));let best=Object.entries(map).sort((a,b)=>b[1].qty-a[1].qty);document.getElementById('bestProducts').innerHTML=best.map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+v.qty+'</td><td><b>'+money(v.total)+'</b></td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';document.getElementById('reportOrders').innerHTML=orders.slice().reverse().map(o=>'<tr><td>#'+String(o.id).padStart(3,'0')+'</td><td>'+o.date.split('-').reverse().join('/')+'</td><td>'+o.payment+'</td><td>'+money(o.total)+'</td></tr>').join('')||'<tr><td colspan="4">Sem vendas no período.</td></tr>'}
 function saveSettings(){data.settings.store=document.getElementById('storeName').value.trim()||'Restaurante';data.settings.operator=document.getElementById('operatorName').value.trim()||'Operador';persist();document.getElementById('greeting').textContent='Olá, '+data.settings.operator+'!';toast('Configurações salvas')}
 function init(){renderHomeKitchen();if(window.innerWidth>760&&localStorage.getItem('delivroSidebarCollapsed')==='1'){document.querySelector('.app').classList.add('sidebar-collapsed');document.getElementById('menuToggle').setAttribute('aria-expanded','false');document.getElementById('menuToggle').title='Expandir menu'}document.getElementById('storeName').value=data.settings.store;document.getElementById('operatorName').value=data.settings.operator;renderCategories();renderProducts();renderCart();renderHomeKitchen();renderOrders();renderKitchen();renderCash();renderReports()}
-init();
+
+const SUPABASE_URL="https://fthcrjajmgununadfxbs.supabase.co";
+const SUPABASE_KEY="sb_publishable_vN6lPxhz16wVjCnRdbyVlw_amunLmpA";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentRestaurant=null,currentMembership=null,restaurantId=null,cloudCategories=[],cashSessionId=null,cloudChannel=null,cloudReady=false;
+const categoryEmoji={"Lanches":"🍔","Pratos":"🍽️","Bebidas":"🥤","Porções":"🍟","Sobremesas":"🍰"};
+const roleNames={owner:"Responsável",manager:"Gerente",attendant:"Atendente",kitchen:"Cozinha"};
+const authErr=msg=>{const el=document.getElementById("authError");el.textContent=msg;el.style.display="block"};
+const authClear=()=>{const el=document.getElementById("authError");el.textContent="";el.style.display="none"};
+function mapDbStatus(status){return status==="preparing"||status==="pending"||status==="paid"?"Em preparo":status==="ready"||status==="called"?"Pronto para retirada":status==="completed"?"Retirado":status==="cancelled"?"Cancelado":"Em preparo"}
+function mapUiStatus(status){return status==="Pronto para retirada"?"ready":status==="Retirado"?"completed":status==="Cancelado"?"cancelled":"preparing"}
+function mapPayment(method){return ({pix:"Pix",credit:"Crédito",debit:"Débito",cash:"Dinheiro",voucher:"Vale",other:"Outro"})[method]||"Pix"}
+function mapPaymentMethod(method){return ({Pix:"pix",Crédito:"credit",Débito:"debit",Dinheiro:"cash",Vale:"voucher",Outro:"other"})[method]||"other"}
+function mapOrderType(type){return type==="Mesa"?"table":type==="Retirada"?"pickup":type==="Delivery"?"delivery":"counter"}
+function dateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+function roleCanManage(){return ["owner","manager"].includes(currentMembership?.role)}
+function roleCanAttend(){return ["owner","manager","attendant"].includes(currentMembership?.role)}
+function applyRoleUI(){
+ const role=currentMembership?.role||"";
+ document.querySelectorAll('.nav button[data-view="sales"],.nav button[data-view="orders"],.nav button[data-view="cash"]').forEach(el=>el.style.display=role==="kitchen"?"none":"");
+ document.querySelectorAll('.nav button[data-view="products"],.nav button[data-view="reports"],.nav button[data-view="settings"]').forEach(el=>el.style.display=roleCanManage()?"":"none");
+ const management=document.querySelector(".management-nav");if(management)management.style.display=["owner","manager","attendant"].includes(role)?"":"none";
+ const promo=document.querySelector(".promo");if(promo)promo.style.display=roleCanManage()?"":"none";
+ const op=document.querySelector(".operator");if(op){const n=currentMembership?.display_name||currentUser?.email||"Operador";op.querySelector("b").textContent=n;op.querySelector("small").textContent=(roleNames[role]||"Equipe")+" · "+(currentRestaurant?.name||"Restaurante");op.querySelector(".avatar").textContent=n.slice(0,2).toUpperCase()}
+ if(role==="kitchen")go("kitchen");else go("sales");
+}
+function showLogin(message){
+ document.body.classList.remove("authenticated");
+ if(message)authErr(message);
+}
+async function refreshCloudOrders(){
+ const {data:rows,error}=await sb.from("orders").select("id,order_number,pickup_code,customer_name,customer_phone,order_type,table_label,status,payment_status,subtotal,discount,total,created_at,ready_at,called_at,completed_at").eq("restaurant_id",restaurantId).order("order_number",{ascending:true});
+ if(error)throw error;
+ const ids=(rows||[]).map(r=>r.id);
+ let items=[],payments=[];
+ if(ids.length){
+   const [itemResult,paymentResult]=await Promise.all([
+     sb.from("order_items").select("id,order_id,product_id,product_name,quantity,unit_price,total").eq("restaurant_id",restaurantId).in("order_id",ids),
+     sb.from("payments").select("order_id,method,amount,status").eq("restaurant_id",restaurantId).in("order_id",ids)
+   ]);
+   if(itemResult.error)throw itemResult.error;
+   if(paymentResult.error)throw paymentResult.error;
+   items=itemResult.data||[];payments=paymentResult.data||[];
+ }
+ data.orders=(rows||[]).map(r=>{
+   const dt=new Date(r.created_at),payment=payments.find(p=>p.order_id===r.id);
+   return {id:Number(r.order_number),dbId:r.id,date:dateKey(dt),time:dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),items:items.filter(i=>i.order_id===r.id).map(i=>({id:i.product_id||i.id,name:i.product_name,qty:Number(i.quantity),price:Number(i.unit_price)})),subtotal:Number(r.subtotal),discount:Number(r.discount),total:Number(r.total),payment:mapPayment(payment?.method),received:Number(r.total),change:0,type:({table:"Mesa",counter:"Balcão",pickup:"Retirada",delivery:"Delivery"})[r.order_type]||"Balcão",customer:r.customer_name||"",whatsapp:r.customer_phone||"",pickupCode:r.pickup_code||("DL-"+String(r.order_number).padStart(3,"0")),status:mapDbStatus(r.status),readyAt:r.ready_at?new Date(r.ready_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",calledAt:r.called_at?new Date(r.called_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"",dbStatus:r.status};
+ });
+}
+async function loadCloudData(){
+ const [catRes,prodRes,settingsRes]=await Promise.all([
+   sb.from("product_categories").select("id,name,sort_order,active").eq("restaurant_id",restaurantId).eq("active",true).order("sort_order"),
+   sb.from("products").select("id,category_id,name,description,image_url,price,active,sort_order").eq("restaurant_id",restaurantId).order("sort_order"),
+   sb.from("restaurant_settings").select("trade_name,phone,whatsapp,order_prefix,service_fee_percent").eq("restaurant_id",restaurantId).maybeSingle()
+ ]);
+ if(catRes.error)throw catRes.error;if(prodRes.error)throw prodRes.error;
+ cloudCategories=catRes.data||[];
+ data.products=(prodRes.data||[]).map(p=>{const cat=cloudCategories.find(c=>c.id===p.category_id)?.name||"Outros";return {id:p.id,dbId:p.id,name:p.name,cat,price:Number(p.price),emoji:categoryEmoji[cat]||"🍽️",image:p.image_url||"",bg:"#eee8f4",available:p.active!==false}});
+ const settings=settingsRes.data||{};
+ data.settings.store=settings.trade_name||currentRestaurant.name||"Restaurante";
+ data.settings.operator=currentMembership.display_name||currentUser.email||"Operador";
+ const cats=document.getElementById("newCat");
+ if(cats)cats.innerHTML=(cloudCategories.length?cloudCategories.map(c=>c.name):["Lanches","Pratos","Bebidas","Porções","Sobremesas"]).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
+ await refreshCloudOrders();
+ data.moves=[];cashSessionId=null;data.cashOpen=false;data.opening=0;
+ if(roleCanAttend()){
+   const {data:session,error:cashError}=await sb.from("cash_sessions").select("id,opening_amount,status,opened_at").eq("restaurant_id",restaurantId).eq("status","open").order("opened_at",{ascending:false}).limit(1).maybeSingle();
+   if(!cashError&&session){cashSessionId=session.id;data.cashOpen=true;data.opening=Number(session.opening_amount||0);const {data:moves}=await sb.from("cash_movements").select("id,movement_type,category,description,amount,created_at").eq("restaurant_id",restaurantId).eq("cash_session_id",cashSessionId).order("created_at");data.moves=(moves||[]).map(m=>{const d=new Date(m.created_at);return {dbId:m.id,type:m.movement_type==="out"?"sangria":"suprimento",time:d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),date:dateKey(d),value:Number(m.amount),note:m.description||m.category}})}
+ }
+}
+function subscribeRealtime(){
+ if(cloudChannel)sb.removeChannel(cloudChannel);
+ cloudChannel=sb.channel("delivro-"+restaurantId)
+  .on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders();renderReports()}).catch(e=>toast("Falha ao atualizar pedidos: "+e.message)))
+  .on("postgres_changes",{event:"*",schema:"public",table:"order_items",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders()}).catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"products",filter:"restaurant_id=eq."+restaurantId},()=>loadCloudProducts().then(()=>{renderProducts();renderProductTable()}).catch(()=>{}))
+  .subscribe();
+}
+async function loadCloudProducts(){
+ const [catRes,prodRes]=await Promise.all([
+   sb.from("product_categories").select("id,name,sort_order,active").eq("restaurant_id",restaurantId).eq("active",true).order("sort_order"),
+   sb.from("products").select("id,category_id,name,description,image_url,price,active,sort_order").eq("restaurant_id",restaurantId).order("sort_order")
+ ]);
+ if(catRes.error)throw catRes.error;if(prodRes.error)throw prodRes.error;
+ cloudCategories=catRes.data||[];
+ data.products=(prodRes.data||[]).map(p=>{const cat=cloudCategories.find(c=>c.id===p.category_id)?.name||"Outros";return {id:p.id,dbId:p.id,name:p.name,cat,price:Number(p.price),emoji:categoryEmoji[cat]||"🍽️",image:p.image_url||"",bg:"#eee8f4",available:p.active!==false}});
+ const cats=document.getElementById("newCat");if(cats)cats.innerHTML=(cloudCategories.length?cloudCategories.map(c=>c.name):["Lanches","Pratos","Bebidas","Porções","Sobremesas"]).map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("");
+}
+async function bootDelivro(){
+ try{
+  const {data:{user},error}=await sb.auth.getUser();
+  if(error||!user){showLogin();return}
+  currentUser=user;
+  const {data:members,error:memberError}=await sb.from("restaurant_members").select("id,restaurant_id,role,status,display_name").eq("user_id",user.id).eq("status","active");
+  if(memberError)throw memberError;
+  if(!members?.length){await sb.auth.signOut();showLogin("Esta conta não possui um restaurante ativo vinculado. Fale com o responsável.");return}
+  currentMembership=members[0];restaurantId=currentMembership.restaurant_id;
+  const [restRes,subRes]=await Promise.all([
+   sb.from("restaurants").select("id,name,slug,status").eq("id",restaurantId).maybeSingle(),
+   sb.from("restaurant_subscriptions").select("status").eq("restaurant_id",restaurantId).maybeSingle()
+  ]);
+  if(restRes.error)throw restRes.error;
+  currentRestaurant=restRes.data;
+  if(!currentRestaurant||currentRestaurant.status!=="active"||!subRes.data||!["trial","active"].includes(subRes.data.status)){
+    await sb.auth.signOut();showLogin("O acesso deste restaurante está suspenso ou indisponível. Entre em contato com o Delivro.");return;
+  }
+  await loadCloudData();
+  cloudReady=true;
+  document.body.classList.add("authenticated");
+  applyRoleUI();
+  init();
+  document.getElementById("greeting").textContent="Olá, "+(currentMembership.display_name||"equipe")+"!";
+  subscribeRealtime();
+ }catch(err){console.error(err);showLogin("Não foi possível abrir o restaurante: "+(err.message||"erro de conexão"))}
+}
+document.getElementById("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();authClear();const btn=document.getElementById("authSubmit");btn.disabled=true;btn.textContent="Validando acesso...";
+ try{const {error}=await sb.auth.signInWithPassword({email:document.getElementById("authEmail").value.trim(),password:document.getElementById("authPassword").value});if(error)throw error;await bootDelivro()}
+ catch(err){authErr(err.message||"Não foi possível entrar.");await sb.auth.signOut()}
+ finally{btn.disabled=false;btn.textContent="Entrar no Delivro"}
+});
+sb.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_OUT"){document.body.classList.remove("authenticated");cloudReady=false;currentUser=null;currentMembership=null;currentRestaurant=null;restaurantId=null;if(cloudChannel){sb.removeChannel(cloudChannel);cloudChannel=null}}
+});
+function logoutDelivro(){sb.auth.signOut();showLogin()}
+function persist(){/* Os dados operacionais agora são gravados no Supabase. */}
+function go(id){
+ const role=currentMembership?.role||"";
+ const allowed=role==="kitchen"?["kitchen"]:role==="attendant"?["sales","kitchen","orders","cash"]:["sales","kitchen","orders","products","cash","reports","settings"];
+ if(!allowed.includes(id)){toast("Seu perfil não tem acesso a esta área.");return}
+ if(id!=="sales"&&document.getElementById("posModal")?.classList.contains("open"))closePosModal();
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+ closeMobileSidebar();
+ if(id==="orders")renderOrders();if(id==="kitchen")renderKitchen();if(id==="products")renderProductTable();if(id==="cash")renderCash();if(id==="reports")renderReports();
+}
+function renderCategories(){
+ const names=["Todos",...cloudCategories.map(c=>c.name)];
+ document.getElementById("categories").innerHTML=names.map(c=>'<button class="cat '+(category===c?"selected":"")+'" onclick="filterCategory('+JSON.stringify(c)+')"><span class="cat-mark"></span><b>'+esc(c)+'</b></button>').join("");
+}
+function renderProducts(){
+ let q=(document.getElementById("search")?.value||"").toLowerCase();
+ let list=data.products.filter(p=>(category==="Todos"||p.cat===category)&&p.name.toLowerCase().includes(q)&&p.available!==false);
+ document.getElementById("productsGrid").innerHTML=list.map(p=>'<article class="product"><div class="food-photo" style="background:'+p.bg+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':p.emoji)+'</div><div class="product-info"><h4>'+esc(p.name)+'</h4><div class="stars">★★★★★</div><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add" onclick="addCart(\''+p.id+'\')" aria-label="Adicionar '+esc(p.name)+'">＋</button></div></div></article>').join("")||'<p style="color:#999;font-size:11px">Nenhum produto cadastrado. Abra Cardápio e produtos para criar o cardápio deste restaurante.</p>';
+}
+function addCart(id){let p=data.products.find(x=>String(x.id)===String(id));if(!p)return;let item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({...p,qty:1});renderCart()}
+function changeQty(id,delta){let x=cart.find(p=>String(p.id)===String(id));if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(p=>String(p.id)!==String(id));renderCart()}
+function renderCart(){
+ document.getElementById("cartList").innerHTML=cart.length?cart.map(p=>'<div class="cart-item"><div><b>'+esc(p.name)+'</b><small>'+money(p.price)+' / un.</small><div class="qty"><button onclick="changeQty(\''+p.id+'\',-1)">−</button><span>'+p.qty+'</span><button onclick="changeQty(\''+p.id+'\',1)">＋</button></div></div><div class="cart-right"><strong>'+money(p.price*p.qty)+'</strong></div></div>').join(""):'<div class="empty">Seu pedido está vazio.<br>Adicione produtos do cardápio.</div>';
+ document.getElementById("subtotal").textContent=money(subtotal());document.getElementById("discountValue").textContent=money(discount);document.getElementById("grandTotal").textContent=money(total());
+ const next=(data.orders.reduce((m,o)=>Math.max(m,Number(o.id)||0),0)+1);document.getElementById("orderId").textContent="#"+String(next).padStart(3,"0");
+}
+function productCategoryId(name){return cloudCategories.find(c=>c.name===name)?.id||null}
+async function ensureProductCategory(name){
+ let id=productCategoryId(name);if(id)return id;
+ const {data:row,error}=await sb.from("product_categories").insert({restaurant_id:restaurantId,name,sort_order:cloudCategories.length+1}).select("id,name,sort_order,active").single();
+ if(error)throw error;cloudCategories.push(row);return row.id;
+}
+async function addProduct(){
+ if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem editar o cardápio.");return}
+ let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),cat=document.getElementById("newCat").value;
+ if(!name||price<=0){toast("Informe nome e preço válido");return}
+ try{
+  const category_id=await ensureProductCategory(cat);
+  const {data:row,error}=await sb.from("products").insert({restaurant_id:restaurantId,category_id,name,price,image_url:null,active:true,sort_order:data.products.length+1}).select().single();
+  if(error)throw error;
+  data.products.push({id:row.id,dbId:row.id,name:row.name,price:Number(row.price),cat,emoji:categoryEmoji[cat]||"🍽️",image:"",bg:"#eee8f4",available:true});
+  document.getElementById("newName").value="";document.getElementById("newPrice").value="";
+  renderProductTable();renderProducts();toast("Produto salvo no cardápio do restaurante");
+ }catch(err){toast("Não foi possível salvar: "+err.message)}
+}
+async function toggleProduct(id){
+ if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem editar o cardápio.");return}
+ const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;
+ const active=p.available===false;
+ const {error}=await sb.from("products").update({active}).eq("id",p.id).eq("restaurant_id",restaurantId);
+ if(error){toast("Não foi possível atualizar: "+error.message);return}
+ p.available=active;renderProductTable();renderProducts();toast(active?"Produto ativado":"Produto pausado");
+}
+function renderProductTable(){
+ document.getElementById("productTable").innerHTML=data.products.map(p=>'<tr><td><b>'+esc(p.emoji+" "+p.name)+'</b></td><td>'+esc(p.cat)+'</td><td>'+money(p.price)+'</td><td>'+(p.available===false?"Indisponível":"Disponível")+'</td><td><button class="action" onclick="toggleProduct(\''+p.id+'\')">'+(p.available===false?"Ativar":"Pausar")+'</button></td></tr>').join("")||'<tr><td colspan="5">Este restaurante ainda não possui produtos no cardápio.</td></tr>';
+}
+function saleById(id){return data.orders.find(o=>Number(o.id)===Number(id))}
+async function updateOrderStatus(o,status,field){
+ const patch={status};if(field)patch[field]=new Date().toISOString();const {error}=await sb.from("orders").update(patch).eq("id",o.dbId).eq("restaurant_id",restaurantId);
+ if(error)throw error;o.status=mapDbStatus(status);o.dbStatus=status;if(field==="ready_at")o.readyAt=timeNow();if(field==="called_at")o.calledAt=timeNow();
+}
+async function markOrderReady(id){
+ const o=saleById(id);if(!o)return;if(o.status==="Retirado"){toast("Este pedido já foi retirado");return}
+ try{await updateOrderStatus(o,"ready","ready_at");renderHomeKitchen();renderKitchen();renderOrders();toast("Pedido "+o.pickupCode+" marcado como pronto. Agora chame o cliente.")}catch(e){toast("Não foi possível atualizar o pedido: "+e.message)}
+}
+async function notifyPickup(id){
+ const o=saleById(id);if(!o)return;if(o.status!=="Pronto para retirada"){toast("Primeiro marque o pedido como pronto");return}
+ const msg="Olá"+(o.customer?" "+o.customer:"")+"! Seu pedido na *"+(data.settings.store||"Restaurante")+"* está pronto.\n\nSenha: *"+o.pickupCode+"*\nPode vir retirar seu prato no balcão. Obrigado!";
+ if(whatsappOpen(o.whatsapp,msg,o)){try{await updateOrderStatus(o,"called","called_at");renderKitchen();renderOrders();toast("Chamado preparado no WhatsApp")}catch(e){toast("Mensagem aberta, mas não foi possível salvar o chamado: "+e.message)}}
+}
+async function finishPickup(id){
+ const o=saleById(id);if(!o)return;if(o.status!=="Pronto para retirada"){toast("O pedido ainda não está pronto");return}
+ if(!confirm("Confirmar que o pedido "+o.pickupCode+" foi entregue ao cliente?"))return;
+ try{await updateOrderStatus(o,"completed","completed_at");renderKitchen();renderOrders();toast("Retirada concluída")}catch(e){toast("Não foi possível concluir: "+e.message)}
+}
+function whatsappOpen(phone,message,order){
+ let n=normalizePhone(phone);if(!n){let typed=prompt("Informe o WhatsApp do cliente com DDD. Ex.: 43999998888");if(!typed)return false;n=normalizePhone(typed);if(!n){toast("Número inválido. Inclua DDD e telefone.");return false}document.getElementById("customerWhatsApp").value=typed;if(order){order.whatsapp=typed;if(order.dbId)sb.from("orders").update({customer_phone:typed}).eq("id",order.dbId).eq("restaurant_id",restaurantId);}}
+ const url="https://wa.me/"+n+"?text="+encodeURIComponent(message);const popup=window.open(url,"_blank");if(popup)popup.opener=null;if(!popup)toast("Permita pop-ups para abrir o WhatsApp.");return !!popup;
+}
+async function confirmPayment(){
+ if(!cart.length){toast("Adicione ao menos um produto");return}
+ if(!data.cashOpen||!cashSessionId){closePosModal();toast("Caixa fechado. Abra um novo turno no controle de caixa.");go("cash");return}
+ const received=selectedPayment==="Dinheiro"?Number(document.getElementById("cashReceived")?.value||0):total();
+ if(selectedPayment==="Dinheiro"&&received<total()){toast("O valor recebido é menor que o total");return}
+ const items=cart.map(p=>({product_id:p.id,product_name:p.name,quantity:p.qty,unit_price:p.price,total:p.qty*p.price,discount:0}));
+ const orderPayload={restaurant_id:restaurantId,customer_name:document.getElementById("customerName").value.trim()||null,customer_phone:document.getElementById("customerWhatsApp").value.trim()||null,order_type:mapOrderType(orderType),table_label:orderType==="Mesa"?"Mesa":null,status:"preparing",payment_status:"paid",subtotal:subtotal(),discount,total:total(),created_by:currentUser.id};
+ const btn=document.getElementById("confirmPay");if(btn){btn.disabled=true;btn.textContent="Registrando pedido..."}
+ try{
+  const {data:row,error}=await sb.from("orders").insert(orderPayload).select().single();if(error)throw error;
+  const itemResult=await sb.from("order_items").insert(items.map(i=>({...i,restaurant_id:restaurantId,order_id:row.id})));
+  if(itemResult.error){await sb.from("orders").delete().eq("id",row.id);throw itemResult.error}
+  const paymentResult=await sb.from("payments").insert({restaurant_id:restaurantId,order_id:row.id,method:mapPaymentMethod(selectedPayment),status:"paid",amount:total(),received_by:currentUser.id});
+  if(paymentResult.error){await sb.from("order_items").delete().eq("order_id",row.id);await sb.from("orders").delete().eq("id",row.id);throw paymentResult.error}
+  const d=new Date(row.created_at||new Date().toISOString());
+  const order={id:Number(row.order_number),dbId:row.id,date:dateKey(d),time:timeNow(),items:cart.map(p=>({id:p.id,name:p.name,qty:p.qty,price:p.price})),subtotal:subtotal(),discount,total:total(),payment:selectedPayment,received,change:Math.max(0,received-total()),type:orderType,customer:orderPayload.customer_name||"",whatsapp:orderPayload.customer_phone||"",pickupCode:row.pickup_code||("DL-"+String(row.order_number).padStart(3,"0")),status:"Em preparo",dbStatus:"preparing"};
+  data.orders.push(order);lastSaleId=order.id;closeModal();clearCart();document.getElementById("customerName").value="";document.getElementById("customerWhatsApp").value="";closePosModal();go("sales");renderHomeKitchen();renderOrders();renderKitchen();renderCash();toast("Pedido "+order.pickupCode+" salvo e enviado para a cozinha");
+ }catch(err){toast("Falha ao registrar o pedido: "+err.message)}
+ finally{if(btn){btn.disabled=false;btn.textContent="Confirmar pagamento"}}
+}
+async function cashMove(type){
+ if(!data.cashOpen||!cashSessionId){toast("Caixa fechado");return}
+ const field=type==="suprimento"?"supplyValue":"withdrawValue",note=type==="suprimento"?"supplyNote":"withdrawNote",v=Number(document.getElementById(field).value);
+ if(v<=0){toast("Informe um valor válido");return}
+ if(type==="sangria"&&v>cashBalance()){toast("Valor maior que o saldo em dinheiro estimado");return}
+ const description=document.getElementById(note).value||type;
+ const {data:row,error}=await sb.from("cash_movements").insert({restaurant_id:restaurantId,cash_session_id:cashSessionId,movement_type:type==="suprimento"?"in":"out",category:type==="suprimento"?"Suprimento":"Sangria",description,amount:v,created_by:currentUser.id}).select().single();
+ if(error){toast("Não foi possível salvar movimentação: "+error.message);return}
+ data.moves.push({dbId:row.id,type,time:timeNow(),date:todayKey(),value:v,note:description});document.getElementById(field).value="";document.getElementById(note).value="";renderCash();toast("Movimentação registrada no caixa");
+}
+function cashBalance(){return data.opening+data.moves.filter(m=>m.type==="suprimento").reduce((s,m)=>s+m.value,0)-data.moves.filter(m=>m.type==="sangria").reduce((s,m)=>s+m.value,0)+data.orders.filter(o=>o.date===todayKey()&&o.payment==="Dinheiro").reduce((s,o)=>s+o.total,0)}
+function renderCash(){
+ document.getElementById("cashStats").innerHTML=stat("Fundo de abertura",money(data.opening),"Valor inicial")+stat("Saldo estimado em dinheiro",money(cashBalance()),data.cashOpen?"Caixa aberto":"Caixa fechado")+stat("Status",data.cashOpen?"Aberto":"Fechado",data.cashOpen?"Turno em andamento":"Turno encerrado");
+ document.getElementById("movesTable").innerHTML=data.moves.slice().reverse().map(m=>'<tr><td>'+m.time+'</td><td>'+(m.type==="sangria"?"Sangria":"Suprimento")+'</td><td>'+esc(m.note)+'</td><td><b>'+money(m.value)+'</b></td></tr>').join("")||'<tr><td colspan="4">Nenhuma movimentação registrada.</td></tr>';
+}
+async function endShift(){
+ if(!cashSessionId){toast("Não há turno aberto");return}
+ if(!confirm("Deseja encerrar este turno?"))return;
+ const expected=cashBalance(),{error}=await sb.from("cash_sessions").update({status:"closed",closed_by:currentUser.id,closed_at:new Date().toISOString(),closing_amount:expected,expected_amount:expected,difference_amount:0}).eq("id",cashSessionId).eq("restaurant_id",restaurantId);
+ if(error){toast("Não foi possível encerrar: "+error.message);return}
+ data.cashOpen=false;cashSessionId=null;renderCash();document.getElementById("closeModal").classList.remove("open");toast("Caixa encerrado e salvo");
+}
+async function openNewShift(){
+ if(data.cashOpen){toast("Já existe um caixa aberto");return}
+ if(!confirm("Abrir novo turno com fundo de R$ 150,00?"))return;
+ const {data:row,error}=await sb.from("cash_sessions").insert({restaurant_id:restaurantId,opened_by:currentUser.id,opening_amount:150,status:"open"}).select().single();
+ if(error){toast("Não foi possível abrir o caixa: "+error.message);return}
+ cashSessionId=row.id;data.cashOpen=true;data.opening=150;data.moves=[];renderCash();document.getElementById("closeModal").classList.remove("open");toast("Novo turno aberto");
+}
+async function saveSettings(){
+ if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem alterar configurações.");return}
+ data.settings.store=document.getElementById("storeName").value.trim()||currentRestaurant.name;
+ const {error}=await sb.from("restaurant_settings").update({trade_name:data.settings.store,updated_at:new Date().toISOString()}).eq("restaurant_id",restaurantId);
+ if(error){toast("Não foi possível salvar: "+error.message);return}
+ data.settings.operator=document.getElementById("operatorName").value.trim()||currentMembership.display_name||"Operador";
+ document.getElementById("greeting").textContent="Olá, "+data.settings.operator+"!";toast("Configurações salvas no restaurante");
+}
+
+bootDelivro();
 </script>
 </body>
 </html>
