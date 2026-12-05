@@ -542,7 +542,8 @@ function roleCanManage(){return ["owner","manager"].includes(effectiveRole())}
 function roleCanAttend(){return ["owner","manager","attendant"].includes(effectiveRole())}
 function applyRoleUI(){
  const role=effectiveRole();
- document.querySelectorAll('.nav button[data-view="sales"],.nav button[data-view="orders"],.nav button[data-view="cash"],.nav button[data-view="dashboard"]').forEach(el=>el.style.display=role==="kitchen"?"none":"");
+ document.querySelectorAll('.nav button[data-view="sales"],.nav button[data-view="orders"],.nav button[data-view="cash"]').forEach(el=>el.style.display=role==="kitchen"?"none":"");
+ document.querySelector('.nav button[data-view="dashboard"]')?.style.setProperty("display",role==="owner"||role==="manager"?"":"none");
  document.querySelectorAll('.nav button[data-view="products"],.nav button[data-view="reports"],.nav button[data-view="settings"]').forEach(el=>el.style.display=roleCanManage()?"":"none");
  const management=document.querySelector(".management-nav");if(management)management.style.display=["owner","manager","attendant"].includes(role)?"":"none";
  const promo=document.querySelector(".promo");if(promo)promo.style.display=roleCanManage()?"":"none";
