@@ -94,51 +94,74 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 .home-kitchen-stats{display:flex;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);margin-bottom:12px}.home-kitchen-stats>div{display:flex;align-items:center;gap:6px}.home-kitchen-stats b{font-size:13px}.home-kitchen-stats small{font-size:8px;color:var(--muted)}.home-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.prep-dot{background:#d49b32}.ready-dot{background:#168653}.done-dot{background:#a49aaa}
 .home-kitchen-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.home-lane-title{font-size:8px;letter-spacing:.7px;font-weight:900;color:#766b83;margin-bottom:7px}.home-lane-title span{background:#f1eef5;border-radius:5px;padding:3px 6px;margin-left:4px}.home-ticket-list{display:grid;gap:6px}.home-ticket{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border:1px solid #eeeaf4;border-radius:9px;min-width:0}.home-ticket-info{min-width:0}.home-ticket-info b{display:block;font-size:9px;color:#38294a}.home-ticket-info small{display:block;font-size:8px;color:#92899c;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-ticket button{flex:none;background:#f0ecfa;color:var(--purple);padding:7px 8px;border-radius:7px;font-size:8px;font-weight:900}.home-ticket.ready button{background:#eaf5ed;color:#176b45}.home-ticket-empty{font-size:9px;color:#a49bad;padding:10px;border:1px dashed #e4deeb;border-radius:8px}
 @media(max-width:760px){.app,.app.sidebar-collapsed{grid-template-columns:1fr}.home-kitchen{padding:12px}.home-kitchen-stats{gap:10px;justify-content:space-between}.home-kitchen-stats>div{gap:4px}.home-kitchen-stats small{font-size:7px}.home-kitchen-columns{grid-template-columns:1fr}.home-kitchen-head{align-items:flex-start}.home-kitchen-head>button{font-size:8px;padding:8px}}
+
+/* Atendimento simplificado e frente de caixa em janela de trabalho */
+.app{grid-template-columns:190px minmax(0,1fr)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.top-actions .search{display:none}
+.management-nav{margin-top:20px;border-top:1px solid #ffffff1b;padding-top:14px}
+.management-nav summary{list-style:none;cursor:pointer;color:#bdb2ce;font-size:9px;letter-spacing:1.4px;font-weight:900;padding:8px 12px}
+.management-nav summary::-webkit-details-marker{display:none}
+.management-nav summary:after{content:'＋';float:right;font-size:12px}
+.management-nav[open] summary:after{content:'−'}
+.management-nav .nav{margin-top:6px}
+.attendant-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0 22px}
+.attendant-kicker{font-size:8px;letter-spacing:1.5px;color:var(--purple);font-weight:900}
+.attendant-heading h2{font-size:25px;letter-spacing:-.8px;margin:5px 0}
+.attendant-heading p{font-size:11px;color:var(--muted);margin:0}
+.register-order-btn{display:flex;align-items:center;gap:9px;background:var(--purple);color:#fff;padding:14px 19px;border-radius:11px;font-size:12px;font-weight:900;box-shadow:0 8px 20px #39207125;white-space:nowrap}
+.register-order-btn:hover{background:var(--navy);transform:translateY(-1px)}
+.attendant-board{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 6px 20px #2a164208}
+.attendant-board .home-kitchen-stats{padding:0 0 16px;margin-bottom:16px}
+.pos-backdrop{z-index:30;padding:2vh 2vw}
+.pos-modal{background:#f8f7fa;width:min(1440px,100%);height:96vh;border-radius:18px;box-shadow:0 25px 90px #160b2d66;display:flex;flex-direction:column;overflow:hidden}
+.pos-modal-head{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.pos-modal-head h2{font-size:18px;margin:3px 0}.pos-modal-head p{font-size:9px;color:var(--muted);margin:0}
+.pos-workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0;flex:1;overflow:hidden}
+.pos-catalog{padding:18px 20px;overflow:auto;min-width:0}
+.pos-catalog-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.pos-search{position:relative;max-width:390px;width:100%}.pos-search span{position:absolute;left:13px;top:9px;color:#9a92a3}.pos-search input{width:100%;padding:11px 14px 11px 34px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:10px}
+.catalog-hint{font-size:9px;color:#938a9d}
+.pos-catalog .section-head{margin:0 0 11px}.pos-catalog .products{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pos-catalog .food-photo{height:145px}
+.pos-workspace .rightbar{position:relative;top:auto;left:auto;right:auto;height:auto;min-height:0;width:auto;max-height:none;grid-column:auto;margin:0;border:0;border-left:1px solid var(--line);border-radius:0;padding:18px 16px;overflow:auto}
+.pos-workspace .cart-list{max-height:none;min-height:100px;flex:1}
+.pos-workspace .right-head{margin-bottom:13px}
+.pos-workspace .right-head h2{font-size:15px}
+#paymentModal,#successModal,#closeModal{z-index:45}
+@media(max-width:1100px){.pos-workspace{grid-template-columns:minmax(0,1fr) 285px}.pos-catalog .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app,.app.sidebar-collapsed{grid-template-columns:1fr}.attendant-heading{align-items:flex-start;flex-direction:column}.register-order-btn{width:100%;justify-content:center}.attendant-board{padding:12px}.home-kitchen-columns{grid-template-columns:1fr}.home-kitchen-stats{gap:10px;justify-content:space-between}.home-kitchen-stats>div{gap:4px}.home-kitchen-stats small{font-size:7px}.pos-backdrop{padding:0}.pos-modal{width:100%;height:100dvh;border-radius:0}.pos-modal-head{padding:13px 15px}.pos-workspace{grid-template-columns:1fr;grid-template-rows:minmax(230px,1fr) auto;overflow:auto}.pos-catalog{padding:13px;overflow:visible}.pos-catalog-tools{align-items:flex-start;flex-direction:column}.pos-catalog .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pos-catalog .food-photo{height:105px}.pos-workspace .rightbar{border-left:0;border-top:1px solid var(--line);max-height:48vh;min-height:320px;padding:14px}.pos-workspace .cart-list{max-height:130px}.management-nav{margin-top:10px}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand">Delivro<span>.</span></div>
-  <div class="side-label">OPERAÇÃO</div>
-  <nav class="nav" aria-label="Operação">
-    <button class="active" data-view="sales" title="Frente de caixa"><span class="nav-ico">PDV</span><span class="nav-text">Frente de caixa</span></button>
-    <button data-view="orders" title="Pedidos"><span class="nav-ico">PED</span><span class="nav-text">Pedidos</span></button>
+  <div class="side-label">ATENDIMENTO</div>
+  <nav class="nav" aria-label="Atendimento">
+    <button class="active" data-view="sales" title="Atendimento"><span class="nav-ico">ATD</span><span class="nav-text">Atendimento</span></button>
     <button data-view="kitchen" title="Preparação e retirada"><span class="nav-ico">PREP</span><span class="nav-text">Preparação e retirada</span></button>
+  </nav>
+  <details class="management-nav"><summary>ÁREA DE GESTÃO</summary><nav class="nav" aria-label="Gestão">
+    <button data-view="orders" title="Histórico de pedidos"><span class="nav-ico">PED</span><span class="nav-text">Pedidos</span></button>
     <button data-view="products" title="Cardápio e produtos"><span class="nav-ico">CARD</span><span class="nav-text">Cardápio e produtos</span></button>
     <button data-view="cash" title="Controle de caixa"><span class="nav-ico">CX</span><span class="nav-text">Controle de caixa</span></button>
-  </nav>
-  <div class="side-label">GESTÃO</div>
-  <nav class="nav" aria-label="Gestão">
     <button data-view="reports" title="Relatórios"><span class="nav-ico">REL</span><span class="nav-text">Relatórios</span></button>
     <button data-view="settings" title="Configurações"><span class="nav-ico">AJ</span><span class="nav-text">Configurações</span></button>
-  </nav>
+  </nav></details>
   <div class="side-bottom">
     <div class="promo"><b>Seu negócio,<br>em movimento.</b><p>Uma operação organizada começa com um caixa simples e eficiente.</p><button onclick="go('reports')">Ver desempenho ↗</button></div>
     <div class="operator"><div class="avatar">CA</div><div class="operator-copy"><b>Caixa / Operador</b><small>Turno atual · Loja 01</small></div></div>
   </div>
 </aside>
 <main>
-  <div class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu" aria-expanded="true">☰</button><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Vamos movimentar o salão hoje?</p></div></div><div class="top-actions"><div class="search"><span>⌕</span><input id="search" placeholder="Buscar produto..." oninput="renderProducts()"></div><span class="date-pill" id="today"></span><button class="help-toggle" onclick="openGuide()" title="Abrir guia de operação"><span class="help-mark">?</span><span>Como usar</span></button><button class="icon-btn" onclick="toast('Nenhuma notificação nova')">♧</button><button class="icon-btn" onclick="go('settings')">⚙</button></div></div>
+  <div class="topbar"><div class="topbar-left"><button class="icon-btn menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu" aria-expanded="true">☰</button><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Pedidos e retiradas em um só lugar.</p></div></div><div class="top-actions"><span class="date-pill" id="today"></span><button class="help-toggle" onclick="openGuide()" title="Abrir guia de operação"><span class="help-mark">?</span><span>Como usar</span></button></div></div>
   <section id="sales" class="view active">
-    <section class="home-kitchen" aria-label="Acompanhamento da preparação">
-      <div class="home-kitchen-head"><div><span class="home-kitchen-kicker">ACOMPANHAMENTO AO VIVO</span><h3>Preparação e retirada</h3><p>Veja o andamento dos pedidos sem sair do caixa.</p></div><button onclick="go('kitchen')">Abrir painel completo →</button></div>
+    <div class="attendant-heading"><div><span class="attendant-kicker">PAINEL DE ATENDIMENTO</span><h2>Pedidos em andamento</h2><p>Acompanhe o preparo e saiba quando chamar cada cliente.</p></div><button class="register-order-btn" onclick="openPosModal()">＋ <span>Registrar pedido</span></button></div>
+    <section class="home-kitchen attendant-board" aria-label="Acompanhamento dos pedidos">
       <div class="home-kitchen-stats"><div><span class="home-dot prep-dot"></span><b id="homePrepCount">0</b><small>Em preparo</small></div><div><span class="home-dot ready-dot"></span><b id="homeReadyCount">0</b><small>Prontos para retirada</small></div><div><span class="home-dot done-dot"></span><b id="homeDoneCount">0</b><small>Retirados hoje</small></div></div>
       <div class="home-kitchen-columns"><div><div class="home-lane-title">EM PREPARO <span id="homePrepLabel">0</span></div><div id="homePreparing" class="home-ticket-list"></div></div><div><div class="home-lane-title">PRONTOS PARA RETIRADA <span id="homeReadyLabel">0</span></div><div id="homeReady" class="home-ticket-list"></div></div></div>
     </section>
-    <div class="quick-flow">
-      <div class="quick-flow-head"><div><strong>Fluxo do atendimento</strong><small>Siga esta sequência para não deixar nenhum pedido passar</small></div><span class="flow-live">ROTINA DO CAIXA</span></div>
-      <div class="flow-steps">
-        <div class="flow-step"><span class="flow-number">01</span><div><b>Monte o pedido</b><small>Escolha os produtos e confira as quantidades</small></div></div>
-        <div class="flow-step"><span class="flow-number">02</span><div><b>Receba o pagamento</b><small>Confira o total e confirme a forma recebida</small></div></div>
-        <div class="flow-step"><span class="flow-number">03</span><div><b>Acompanhe o preparo</b><small>O pedido pago entra na fila da cozinha</small></div></div>
-        <div class="flow-step flow-step-action"><span class="flow-number">04</span><div><b>Entregue ao cliente</b><small>Marque como pronto, avise e confirme a retirada</small></div><button onclick="go('kitchen')">Abrir preparação →</button></div>
-      </div>
-    </div>
-    <div class="section-head"><h3>Explore por categoria</h3><button onclick="filterCategory('Todos')">Ver todas</button></div>
-    <div class="categories" id="categories"></div>
-    <div class="section-head"><h3>Mais pedidos</h3><button onclick="filterCategory('Todos')">Cardápio completo ↗</button></div>
-    <div class="products" id="productsGrid"></div>
   </section>
   <section id="orders" class="view"><h2 class="page-title">Pedidos</h2><p class="page-sub">Acompanhe as vendas registradas neste caixa.</p><div class="stats" id="orderStats"></div><div class="panel"><div class="section-head"><h3>Últimos pedidos</h3><button onclick="renderOrders()">Atualizar</button></div><div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>HORÁRIO</th><th>ITENS</th><th>PAGAMENTO</th><th>TOTAL</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div></section>
   <section id="kitchen" class="view">
@@ -165,7 +188,13 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
   <section id="reports" class="view"><h2 class="page-title">Relatórios</h2><p class="page-sub">Visão geral das vendas e dos meios de pagamento.</p><div class="toolbar no-print"><label style="font-size:10px;align-self:center">Período</label><select id="reportPeriod" onchange="renderReports()"><option value="today">Hoje</option><option value="all">Todo o período</option></select><button class="primary" onclick="window.print()">⇩ Exportar relatório em PDF</button></div><h2 class="print-title">Delivro · Relatório de vendas</h2><div class="stats" id="reportStats"></div><div class="panel"><h3>Vendas por forma de pagamento</h3><div id="paymentReport"></div></div><div class="panel"><h3>Desempenho por produto</h3><div class="table-wrap"><table class="table"><thead><tr><th>PRODUTO</th><th>QUANTIDADE</th><th>FATURAMENTO</th></tr></thead><tbody id="bestProducts"></tbody></table></div></div><div class="panel"><h3>Histórico de vendas</h3><div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>DATA</th><th>PAGAMENTO</th><th>TOTAL</th></tr></thead><tbody id="reportOrders"></tbody></table></div></div><p style="font-size:9px;color:#999">Relatório gerado pelo Delivro · Valores demonstrativos desta instalação.</p></section>
   <section id="settings" class="view"><h2 class="page-title">Configurações</h2><p class="page-sub">Personalize os dados básicos da operação.</p><div class="panel"><h3>Identificação do estabelecimento</h3><div class="field"><label>Nome do restaurante</label><input id="storeName" value="Delivro Restaurante"></div><div class="field"><label>Nome do operador</label><input id="operatorName" value="Operador"></div><button class="primary" onclick="saveSettings()">Salvar configurações</button></div><div class="panel"><h3>Dados e privacidade</h3><p style="font-size:10px;color:var(--muted);line-height:1.7">Esta versão funciona sem Supabase. Os dados de teste ficam armazenados neste navegador. Limpar os dados do navegador pode apagar os registros locais.</p><button class="action" onclick="if(confirm('Apagar pedidos, movimentações e carrinho locais?')){localStorage.removeItem('delivroData');location.reload()}">Restaurar dados de demonstração</button></div></section>
 </main>
-<aside class="rightbar">
+
+<div class="modal-backdrop pos-backdrop" id="posModal" onclick="if(event.target===this)closePosModal()">
+  <div class="pos-modal" role="dialog" aria-modal="true" aria-label="Registrar pedido">
+    <div class="pos-modal-head"><div><span class="attendant-kicker">NOVO ATENDIMENTO</span><h2>Registrar pedido</h2><p>Escolha os produtos e confira o pedido antes de receber.</p></div><button class="close" onclick="closePosModal()" aria-label="Fechar">✕</button></div>
+    <div class="pos-workspace">
+      <section class="pos-catalog"><div class="pos-catalog-tools"><div class="pos-search"><span>⌕</span><input id="search" placeholder="Buscar produto no cardápio..." oninput="renderProducts()"></div><span class="catalog-hint">Selecione os itens para adicionar ao pedido</span></div><div class="section-head"><h3>Cardápio</h3><button onclick="filterCategory('Todos')">Ver todas</button></div><div class="categories" id="categories"></div><div class="products" id="productsGrid"></div></section>
+      <aside class="rightbar">
   <div class="right-head"><h2>Pedido atual</h2><span class="order-id" id="orderId">#001</span></div>
   <div class="order-type"><button class="active" onclick="setType(this,'Mesa')">◫ Mesa</button><button onclick="setType(this,'Balcão')">▣ Balcão</button><button onclick="setType(this,'Retirada')">↗ Retirada</button></div>
   <div class="customer"><input id="customerName" placeholder="Nome do cliente (opcional)"><input id="customerWhatsApp" type="tel" inputmode="tel" placeholder="WhatsApp com DDD"></div>
@@ -174,6 +203,9 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
   <div class="discount"><input id="discountInput" type="number" min="0" step=".01" placeholder="Desconto em R$"><button onclick="applyDiscount()">Aplicar</button></div>
   <button class="checkout" onclick="openPayment()">Ir para pagamento →</button><button class="clear" onclick="clearCart()">Limpar pedido</button><div class="hint">Pedido local · Não enviado à cozinha</div>
 </aside>
+    </div>
+  </div>
+</div>
 </div>
 <div class="mobile-scrim" id="mobileScrim" onclick="closeMobileSidebar()"></div><div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuide()"><div class="modal guide-modal"><div class="modal-head"><div><h2>Como operar o Delivro</h2><small class="guide-intro">Um passo a passo simples para o atendimento fluir, inclusive nos horários de movimento.</small></div><button class="close" onclick="closeGuide()" aria-label="Fechar guia">✕</button></div>
     <div class="guide-steps">
@@ -227,9 +259,15 @@ function closeMobileSidebar(){
   document.getElementById('mobileScrim').classList.remove('active');
   if(window.innerWidth<=760)document.getElementById('menuToggle').setAttribute('aria-expanded','false');
 }
+function openPosModal(){
+  document.getElementById('posModal').classList.add('open');
+  renderCategories();renderProducts();renderCart();
+  setTimeout(()=>document.getElementById('search')?.focus(),80);
+}
+function closePosModal(){document.getElementById('posModal').classList.remove('open')}
 function openGuide(){document.getElementById('guideModal').classList.add('open')}
 function closeGuide(){document.getElementById('guideModal').classList.remove('open')}
-function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));closeMobileSidebar();if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
+function go(id){if(id!=='sales'&&document.getElementById('posModal')?.classList.contains('open'))closePosModal();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));closeMobileSidebar();if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
 document.getElementById('greeting').textContent='Olá, '+(data.settings.operator||'operador')+'!';
@@ -245,7 +283,7 @@ function renderCart(){document.getElementById('cartList').innerHTML=cart.length?
 function applyDiscount(){let n=Number(document.getElementById('discountInput').value);if(!Number.isFinite(n)||n<0||n>subtotal()){toast('Informe um desconto válido');return}discount=n;renderCart();toast('Desconto aplicado')}
 function clearCart(){cart=[];discount=0;document.getElementById('discountInput').value='';renderCart()}
 function setType(btn,type){document.querySelectorAll('.order-type button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');orderType=type}
-function openPayment(){if(!cart.length){toast('Adicione ao menos um produto');return}if(!data.cashOpen){toast('Caixa fechado. Abra um novo turno no controle de caixa.');go('cash');return}document.getElementById('payTotal').textContent=money(total());selectedPayment='Pix';document.querySelectorAll('.pay-option').forEach(b=>b.classList.toggle('selected',b.dataset.pay==='Pix'));paymentDetails();document.getElementById('paymentModal').classList.add('open')}
+function openPayment(){if(!cart.length){toast('Adicione ao menos um produto');return}if(!data.cashOpen){closePosModal();toast('Caixa fechado. Abra um novo turno no controle de caixa.');go('cash');return}document.getElementById('payTotal').textContent=money(total());selectedPayment='Pix';document.querySelectorAll('.pay-option').forEach(b=>b.classList.toggle('selected',b.dataset.pay==='Pix'));paymentDetails();document.getElementById('paymentModal').classList.add('open')}
 function closeModal(){document.getElementById('paymentModal').classList.remove('open')}
 function selectPay(btn){selectedPayment=btn.dataset.pay;document.querySelectorAll('.pay-option').forEach(b=>b.classList.toggle('selected',b===btn));paymentDetails()}
 function paymentDetails(){let el=document.getElementById('paymentDetails');if(selectedPayment==='Pix'){el.innerHTML='<div class="pix-box"><div style="font-size:35px">▦</div><b style="font-size:11px">PIX · Demonstração</b><p style="font-size:9px;color:#847b91">Código ilustrativo para testar o fluxo de caixa.</p><div class="pix-code" id="pixCode">00020126580014BR.GOV.BCB.PIX0136delivro-demo-pagamento-nao-real-520400005303986</div><button class="action" onclick="copyPixCode()">Copiar código</button></div>'}else if(selectedPayment==='Crédito'||selectedPayment==='Débito'){el.innerHTML='<div class="field"><label>Referência da transação (opcional)</label><input id="cardRef" placeholder="NSU / autorização"></div><p style="font-size:9px;color:#8b8498">Registre a confirmação feita na maquininha. Nenhuma cobrança será enviada.</p>'}else{el.innerHTML='<div class="field"><label>Valor recebido</label><input id="cashReceived" type="number" min="'+total()+'" step=".01" placeholder="'+total().toFixed(2)+'" oninput="calcChange()"></div><div class="modal-total"><span>Troco</span><span id="changeValue">R$ 0,00</span></div>'}}
@@ -277,7 +315,7 @@ function renderHomeKitchen(){
 }
 function renderKitchen(){renderHomeKitchen();let prep=data.orders.filter(o=>!o.status||o.status==='Em preparo').slice().reverse();let ready=data.orders.filter(o=>o.status==='Pronto para retirada').slice().reverse();let doneAll=data.orders.filter(o=>o.status==='Retirado').slice().reverse();let done=doneAll.slice(0,12);document.getElementById('kitchenStats').innerHTML=stat('Em preparo',prep.length,'Pedidos pagos aguardando a cozinha')+stat('Prontos para retirada',ready.length,'Aguardando o cliente')+stat('Retirados',doneAll.length,'Entregas concluídas');document.getElementById('prepCount').textContent=prep.length;document.getElementById('readyCount').textContent=ready.length;document.getElementById('doneCount').textContent=doneAll.length;document.getElementById('kitchenPreparing').innerHTML=prep.map(o=>kitchenTicket(o,'prep')).join('')||'<div class="ticket-empty">Nenhum pedido aguardando preparo.<br>As novas vendas pagas aparecem aqui.</div>';document.getElementById('kitchenReady').innerHTML=ready.map(o=>kitchenTicket(o,'ready')).join('')||'<div class="ticket-empty">Nenhum prato pronto no momento.<br>Quando a cozinha terminar, marque o pedido como pronto.</div>';document.getElementById('kitchenDone').innerHTML=done.map(o=>kitchenTicket(o,'done')).join('')||'<div class="ticket-empty">Os pedidos retirados aparecerão aqui.</div>'}
 function confirmPayment(){let received=selectedPayment==='Dinheiro'?Number(document.getElementById('cashReceived')?.value||0):total();if(selectedPayment==='Dinheiro'&&received<total()){toast('O valor recebido é menor que o total');return}let id=data.orders.length?Math.max(...data.orders.map(o=>Number(o.id)||0))+1:1;let order={id,date:todayKey(),time:timeNow(),items:cart.map(p=>({id:p.id,name:p.name,qty:p.qty,price:p.price})),subtotal:subtotal(),discount,total:total(),payment:selectedPayment,received,change:Math.max(0,received-total()),type:orderType,customer:document.getElementById('customerName').value.trim(),whatsapp:document.getElementById('customerWhatsApp').value.trim(),pickupCode:'DL-'+String(id).padStart(3,'0'),status:'Em preparo'};data.orders.push(order);persist();lastSaleId=id;closeModal();document.getElementById('successPickupCode').textContent=order.pickupCode;document.getElementById('successCustomer').textContent=order.customer?'Pedido de '+order.customer+'. Aguarde o chamado para retirar no balcão.':'Pedido confirmado. Aguarde o chamado para retirar no balcão.';document.getElementById('successModal').classList.add('open');clearCart();document.getElementById('customerName').value='';document.getElementById('customerWhatsApp').value='';renderOrders();renderCash()}
-function finishSale(){document.getElementById('successModal').classList.remove('open');toast('Atendimento concluído')}
+function finishSale(){document.getElementById('successModal').classList.remove('open');closePosModal();renderHomeKitchen();toast('Atendimento concluído')}
 function renderOrders(){let list=[...data.orders].reverse();document.getElementById('orderStats').innerHTML=stat('Vendas registradas',data.orders.length,'Neste navegador')+stat('Faturamento',money(data.orders.reduce((s,o)=>s+o.total,0)),'Vendas concluídas')+stat('Ticket médio',money(data.orders.length?data.orders.reduce((s,o)=>s+o.total,0)/data.orders.length:0),'Por pedido');document.getElementById('ordersTable').innerHTML=list.map(o=>'<tr><td>#'+String(o.id).padStart(3,'0')+'<br><small style="color:#8b8498">'+(o.pickupCode||'')+'</small></td><td>'+o.time+' · '+o.date.split('-').reverse().join('/')+'</td><td>'+o.items.reduce((s,i)=>s+i.qty,0)+' itens</td><td>'+o.payment+'</td><td><b>'+money(o.total)+'</b></td><td><span class="status">'+(o.status||'Concluído')+'</span></td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="action" onclick="sendSaleReceipt('+o.id+')">Recibo</button><button class="action" onclick="go(\'kitchen\')">Preparação</button></div></td></tr>').join('')||'<tr><td colspan="7">Nenhuma venda registrada ainda.</td></tr>'}
 function stat(label,value,sub){return '<div class="stat"><small>'+label+'</small><strong>'+value+'</strong><em>'+sub+'</em></div>'}
 function renderProductTable(){document.getElementById('productTable').innerHTML=data.products.map(p=>'<tr><td><b>'+esc(p.emoji+' '+p.name)+'</b></td><td>'+p.cat+'</td><td>'+money(p.price)+'</td><td>'+(p.available===false?'Indisponível':'Disponível')+'</td><td><button class="action" onclick="toggleProduct('+p.id+')">'+(p.available===false?'Ativar':'Pausar')+'</button></td></tr>').join('')}
