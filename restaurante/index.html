@@ -520,7 +520,25 @@ function mapPayment(method){return ({pix:"Pix",credit:"Crédito",debit:"Débito"
 function mapPaymentMethod(method){return ({Pix:"pix",Crédito:"credit",Débito:"debit",Dinheiro:"cash",Vale:"voucher",Outro:"other",Fiado:"fiado"})[method]||"other"}
 function normalizeEnabledModules(raw){const m=raw&&typeof raw==="object"?raw:{};return {restaurant:m.restaurant!==false,bar:m.bar===true,kitchen:m.kitchen===undefined?(m.restaurant!==false&&m.bar!==true):m.kitchen===true,pool:m.pool===true,games:m.games===true,outdoor:m.outdoor===true,fiado:m.fiado===true}}
 function hasTimedModule(){return enabledModules.pool||enabledModules.games}
-function canOpenView(id){const role=effectiveRole();if(role==="kitchen")return id==="kitchen"&&enabledModules.kitchen;if(id==="dashboard")return ["owner","manager"].includes(role);if(id==="kitchen")return enabledModules.kitchen&&roleCanAttend();if(id==="services")return hasTimedModule()&&roleCanAttend();if(id==="credit")return enabledModules.fiado&&roleCanAttend();if(["sales","orders","cash"].includes(id))return roleCanAttend();if(["products","reports","settings"].includes(id))return roleCanManage();return false}
+function memberHasPermission(key){
+ const role=effectiveRole();
+ if(["owner","manager"].includes(role))return true;
+ if(role==="kitchen")return key==="kitchen";
+ const raw=currentMembership?.permissions&&typeof currentMembership.permissions==="object"?currentMembership.permissions:{};
+ const permissions=Object.keys(raw).length?raw:{sales:true,orders:true,cash:true};
+ return permissions[key]===true;
+}
+function canOpenView(id){
+ const role=effectiveRole();
+ if(role==="kitchen")return id==="kitchen"&&enabledModules.kitchen;
+ if(id==="dashboard")return ["owner","manager"].includes(role);
+ if(id==="kitchen")return enabledModules.kitchen&&memberHasPermission("kitchen");
+ if(id==="services")return hasTimedModule()&&memberHasPermission("services");
+ if(id==="credit")return enabledModules.fiado&&memberHasPermission("credit");
+ if(["sales","orders","cash"].includes(id))return memberHasPermission(id);
+ if(["products","reports","settings"].includes(id))return roleCanManage();
+ return false;
+}
 function renderFeatureSettings(){const map={restaurant:"cfgRestaurant",bar:"cfgBar",kitchen:"cfgKitchen",pool:"cfgPool",games:"cfgGames",outdoor:"cfgOutdoor",fiado:"cfgFiado"};Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.checked=!!enabledModules[k]});const b=document.getElementById("fiadoPayOption");if(b)b.style.display=enabledModules.fiado?"":"none"}
 function mapOrderType(type){return type==="Mesa"?"table":type==="Retirada"?"pickup":type==="Delivery"?"delivery":"counter"}
 function dateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
@@ -626,7 +644,7 @@ async function bootDelivro(){
   const {data:{user},error}=await sb.auth.getUser();
   if(error||!user){showLogin();return}
   currentUser=user;
-  const {data:members,error:memberError}=await sb.from("restaurant_members").select("id,restaurant_id,role,status,display_name").eq("user_id",user.id).eq("status","active");
+  const {data:members,error:memberError}=await sb.from("restaurant_members").select("id,restaurant_id,role,status,display_name,permissions").eq("user_id",user.id).eq("status","active");
   if(memberError)throw memberError;
   if(!members?.length){await sb.auth.signOut();showLogin("Esta conta não possui um restaurante ativo vinculado. Fale com o responsável.");return}
   currentMembership=members[0];restaurantId=currentMembership.restaurant_id;operatorMode=currentMembership.role==="owner"&&sessionStorage.getItem("delivroOperatorMode_"+restaurantId)==="attendant"?"attendant":"owner";
