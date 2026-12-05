@@ -535,8 +535,8 @@ function subscribeRealtime(){
   .on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders();renderReports()}).catch(e=>toast("Falha ao atualizar pedidos: "+e.message)))
   .on("postgres_changes",{event:"*",schema:"public",table:"order_items",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders()}).catch(()=>{}))
   .on("postgres_changes",{event:"*",schema:"public",table:"products",filter:"restaurant_id=eq."+restaurantId},()=>loadCloudProducts().then(()=>{renderProducts();renderProductTable()}).catch(()=>{}))
-  .on("postgres_changes",{event:"*",schema:"public",table:"resource_sessions",filter:"restaurant_id=eq."+restaurantId},()=>{if(document.getElementById("services")?.classList.contains("active"))loadTimedServices().catch(()=>{})})
-  .on("postgres_changes",{event:"*",schema:"public",table:"service_resources",filter:"restaurant_id=eq."+restaurantId},()=>{if(document.getElementById("services")?.classList.contains("active"))loadTimedServices().catch(()=>{})})
+  .on("postgres_changes",{event:"*",schema:"public",table:"resource_sessions",filter:"restaurant_id=eq."+restaurantId},()=>loadTimedServices().catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"service_resources",filter:"restaurant_id=eq."+restaurantId},()=>loadTimedServices().catch(()=>{}))
   .subscribe();
 }
 async function loadCloudProducts(){
@@ -575,6 +575,7 @@ async function bootDelivro(){
   init();
   document.getElementById("greeting").textContent="Olá, "+(currentMembership.display_name||"equipe")+"!";
   subscribeRealtime();
+  if(roleCanAttend())loadTimedServices().catch(e=>console.error("Delivro timed services:",e));
  }catch(err){console.error(err);showLogin("Não foi possível abrir o restaurante: "+(err.message||"erro de conexão"))}
 }
 document.getElementById("authForm").addEventListener("submit",async e=>{
@@ -740,6 +741,7 @@ async function saveSettings(){
    O banco de dados é a autoridade para início, vencimento e pagamento.
    ========================================================== */
 let timedServices = [];
+let timedNotifiedSessionIds = new Set();
 let timedServerOffsetMs = 0;
 let timedConfigEditingId = null;
 let timedTicker = null;
@@ -951,6 +953,21 @@ async function loadTimedServices() {
   const result = await timedInvoke("list");
   timedServerOffsetMs = result.server_now ? Date.parse(result.server_now) - Date.now() : 0;
   timedServices = result.services || [];
+  const activeIds = new Set();
+  const awaiting = [];
+  timedServices.forEach(service => (service.resources || []).forEach(resource => {
+    const session = resource.session;
+    if (!session) return;
+    if (session.status === "active") activeIds.add(session.id);
+    if (session.status === "awaiting_payment") awaiting.push({id:session.id,name:resource.name});
+  }));
+  activeIds.forEach(id => timedNotifiedSessionIds.delete(id));
+  awaiting.forEach(item => {
+    if (!timedNotifiedSessionIds.has(item.id)) {
+      timedNotifiedSessionIds.add(item.id);
+      toast(item.name + ": Tempo encerrado. É necessário realizar um novo pagamento para continuar.");
+    }
+  });
   renderTimedResources();
 }
 async function syncTimedExpiryIfNeeded() {
