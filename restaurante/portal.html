@@ -33,7 +33,7 @@
 </form><div id="createdAccess" class="panel hidden" style="margin:18px 0 0;border-color:#d9cfee"><h2 id="accessTitle">Acesso criado</h2><p class="hint" id="accessNote">Compartilhe os dados abaixo com a pessoa responsável.</p><div class="field"><label>Endereço de acesso</label><input id="accessUrl" readonly value="https://lucasdanielbr5-hash.github.io/teste2/restaurante/"></div><div class="field"><label>E-mail de login</label><input id="accessLogin" readonly></div><div class="field" id="accessPasswordWrap"><label>Senha temporária</label><input id="accessPassword" readonly></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" type="button" onclick="copyAccessDetails()">Copiar dados de acesso</button><a class="btn dark" style="text-decoration:none" href="./index.html">Abrir PDV</a></div></div></section></div>
 </div>
 <div id="tenantArea" class="hidden">
-<div class="layout"><section class="panel"><h2>Equipe do restaurante</h2><p class="hint">Crie acessos de equipe e defina o nível de cada pessoa. A senha temporária aparece uma única vez.</p><form id="inviteForm"><div class="field"><label>Nome do funcionário</label><input id="staffName" required placeholder="Nome completo"></div><div class="field"><label>E-mail</label><input id="staffEmail" type="email" required placeholder="funcionario@email.com"></div><div class="field"><label>Perfil de acesso</label><select id="staffRole"><option value="attendant">Atendente</option><option value="kitchen">Cozinha</option><option value="manager">Gerente</option></select></div><button class="btn">Enviar convite</button></form></section>
+<div class="layout"><section class="panel"><h2>Equipe do restaurante</h2><p class="hint">Crie acessos de equipe e defina o nível de cada pessoa. A senha temporária aparece uma única vez.</p><form id="inviteForm"><div class="field"><label>Nome do funcionário</label><input id="staffName" required placeholder="Nome completo"></div><div class="field"><label>E-mail</label><input id="staffEmail" type="email" required placeholder="funcionario@email.com"></div><div class="field"><label>Perfil de acesso</label><select id="staffRole"><option value="attendant">Atendente</option><option value="kitchen">Cozinha</option><option value="manager">Gerente</option></select></div><button class="btn">Enviar convite</button></form><div id="staffCreatedAccess" class="panel hidden" style="margin:18px 0 0;border-color:#d9cfee"><h2 id="staffAccessTitle">Acesso criado</h2><p class="hint" id="staffAccessNote">Compartilhe os dados abaixo com o funcionário.</p><div class="field"><label>Endereço de acesso</label><input id="staffAccessUrl" readonly value="https://lucasdanielbr5-hash.github.io/teste2/restaurante/"></div><div class="field"><label>E-mail de login</label><input id="staffAccessLogin" readonly></div><div class="field" id="staffAccessPasswordWrap"><label>Senha temporária</label><input id="staffAccessPassword" readonly></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" type="button" onclick="copyAccessDetails()">Copiar dados de acesso</button><a class="btn dark" style="text-decoration:none" href="./index.html">Abrir PDV</a></div></div></section>
 <section class="panel"><h2>Seu restaurante</h2><p class="hint">Resumo do ambiente vinculado à sua conta.</p><div id="myRestaurant" class="empty">Carregando dados...</div><div style="margin-top:14px"><a class="btn dark" style="display:block;text-align:center;text-decoration:none" href="./index.html">Abrir frente de caixa</a></div></section></div>
 <section class="panel"><div class="row"><h2>Usuários cadastrados</h2><button class="btn light" onclick="loadTeam()">Atualizar</button></div><p class="hint">O acesso de cada funcionário pode ser bloqueado pelo responsável.</p><div id="teamList" class="list"><div class="empty">Carregando...</div></div></section>
 </div>
@@ -67,16 +67,18 @@ $("myRestaurant").innerHTML="<b>"+escapeHtml(restaurant?.name||"Restaurante")+"<
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let lastAccessText="";
 function showAccess(email,password,existing,title){
-  $("createdAccess").classList.remove("hidden");
-  $("accessTitle").textContent=title;
-  $("accessLogin").value=email||"";
-  $("accessPasswordWrap").classList.toggle("hidden",!!existing||!password);
-  $("accessPassword").value=password||"";
-  $("accessNote").textContent=existing
+  const prefix=currentMembership?"staffAccess":"access";
+  const panel=$(currentMembership?"staffCreatedAccess":"createdAccess");
+  panel.classList.remove("hidden");
+  $(prefix+"Title").textContent=title;
+  $(prefix+"Login").value=email||"";
+  $(prefix+"PasswordWrap").classList.toggle("hidden",!!existing||!password);
+  $(prefix+"Password").value=password||"";
+  $(prefix+"Note").textContent=existing
     ?"Este e-mail já possuía uma conta Delivro. A pessoa deve entrar com a senha que já utiliza."
-    :"A conta está ativa. A senha temporária foi gerada agora; copie e compartilhe com a pessoa. Ela deve alterá-la depois do primeiro acesso.";
-  lastAccessText="Acesso Delivro\\nEndereço: "+$("accessUrl").value+"\\nE-mail: "+(email||"")+(password?"\\nSenha temporária: "+password:"\\nUse a senha já cadastrada nesta conta.");
-  $("createdAccess").scrollIntoView({behavior:"smooth",block:"nearest"});
+    :"A conta está ativa. A senha temporária foi gerada agora; copie e compartilhe com a pessoa.";
+  lastAccessText="Acesso Delivro\\nEndereço: "+$(prefix+"Url").value+"\\nE-mail: "+(email||"")+(password?"\\nSenha temporária: "+password:"\\nUse a senha já cadastrada nesta conta.");
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 async function copyAccessDetails(){
   if(!lastAccessText){message("appMsg","Nenhum acesso novo para copiar.","error");return}
