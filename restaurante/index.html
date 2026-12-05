@@ -693,29 +693,67 @@ async function ensureProductCategory(name){
  const {data:row,error}=await sb.from("product_categories").insert({restaurant_id:restaurantId,name,sort_order:cloudCategories.length+1}).select("id,name,sort_order,active").single();
  if(error)throw error;cloudCategories.push(row);return row.id;
 }
-async function addProduct(){
+async function saveProduct(){
  if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem editar o cardápio.");return}
- let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),cat=document.getElementById("newCat").value;
- if(!name||price<=0){toast("Informe nome e preço válido");return}
+ const id=document.getElementById("productEditingId").value,name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),cat=document.getElementById("newCat").value,image=document.getElementById("productImageUrl").value.trim();
+ if(!name||!Number.isFinite(price)||price<=0){toast("Informe nome e preço válido.");return}
+ if(image){try{const u=new URL(image);if(!["http:","https:"].includes(u.protocol))throw new Error()}catch{toast("Informe uma URL de imagem válida.");return}}
+ const btn=document.getElementById("saveProductButton");btn.disabled=true;btn.textContent="Salvando...";
  try{
-  const category_id=await ensureProductCategory(cat);
-  const {data:row,error}=await sb.from("products").insert({restaurant_id:restaurantId,category_id,name,price,image_url:null,active:true,sort_order:data.products.length+1}).select().single();
-  if(error)throw error;
-  data.products.push({id:row.id,dbId:row.id,name:row.name,price:Number(row.price),cat,emoji:categoryEmoji[cat]||"🍽️",image:"",bg:"#eee8f4",available:true});
-  document.getElementById("newName").value="";document.getElementById("newPrice").value="";
-  renderProductTable();renderProducts();toast("Produto salvo no cardápio do restaurante");
+  const category_id=await ensureProductCategory(cat),patch={name,price,category_id,image_url:image||null,updated_at:new Date().toISOString()};
+  if(id){
+   const {error}=await sb.from("products").update(patch).eq("id",id).eq("restaurant_id",restaurantId);if(error)throw error;
+   const p=data.products.find(x=>String(x.id)===String(id));if(p)Object.assign(p,{name,price,cat,image,emoji:categoryEmoji[cat]||"🍽️"});
+   toast("Produto atualizado.");
+  }else{
+   const {data:row,error}=await sb.from("products").insert({...patch,restaurant_id:restaurantId,active:true,sort_order:data.products.length+1}).select().single();if(error)throw error;
+   data.products.push({id:row.id,dbId:row.id,name:row.name,price:Number(row.price),cat,emoji:categoryEmoji[cat]||"🍽️",image:row.image_url||"",bg:"#eee8f4",available:true});
+   toast("Produto cadastrado.");
+  }
+  resetProductForm();renderProductTable();renderProducts();
  }catch(err){toast("Não foi possível salvar: "+err.message)}
+ finally{btn.disabled=false;btn.textContent=id?"Salvar alterações":"Salvar produto"}
+}
+function editProduct(id){
+ if(!roleCanManage())return;
+ const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;
+ productEditingId=id;document.getElementById("productEditingId").value=id;document.getElementById("newName").value=p.name;document.getElementById("newPrice").value=Number(p.price).toFixed(2);document.getElementById("newCat").value=p.cat;document.getElementById("productImageUrl").value=p.image||"";
+ document.getElementById("productFormTitle").textContent="Editar produto";document.getElementById("saveProductButton").textContent="Salvar alterações";document.getElementById("cancelProductEdit").style.display="";
+ document.getElementById("newName").scrollIntoView({behavior:"smooth",block:"center"});document.getElementById("newName").focus();
+}
+function resetProductForm(){
+ productEditingId=null;document.getElementById("productEditingId").value="";document.getElementById("newName").value="";document.getElementById("newPrice").value="";document.getElementById("productImageUrl").value="";
+ document.getElementById("productFormTitle").textContent="Cadastrar produto";document.getElementById("saveProductButton").textContent="Salvar produto";document.getElementById("cancelProductEdit").style.display="none";
 }
 async function toggleProduct(id){
  if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem editar o cardápio.");return}
- const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;
- const active=p.available===false;
- const {error}=await sb.from("products").update({active}).eq("id",p.id).eq("restaurant_id",restaurantId);
+ const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;const active=p.available===false;
+ const {error}=await sb.from("products").update({active,updated_at:new Date().toISOString()}).eq("id",p.id).eq("restaurant_id",restaurantId);
  if(error){toast("Não foi possível atualizar: "+error.message);return}
- p.available=active;renderProductTable();renderProducts();toast(active?"Produto ativado":"Produto pausado");
+ p.available=active;renderProductTable();renderProducts();toast(active?"Produto reativado":"Produto pausado");
+}
+async function deleteProduct(id){
+ if(!roleCanManage()){toast("Apenas responsáveis e gerentes podem excluir produtos.");return}
+ const p=data.products.find(x=>String(x.id)===String(id));if(!p)return;
+ if(!confirm("Excluir o produto “"+p.name+"” do cardápio?"))return;
+ const {data:used,error:usedError}=await sb.from("order_items").select("id").eq("restaurant_id",restaurantId).eq("product_id",id).limit(1);
+ if(usedError){toast("Não foi possível verificar o histórico: "+usedError.message);return}
+ if(used?.length){
+  const {error}=await sb.from("products").update({active:false,updated_at:new Date().toISOString()}).eq("id",id).eq("restaurant_id",restaurantId);
+  if(error){toast("Não foi possível arquivar: "+error.message);return}p.available=false;toast("Produto arquivado para preservar pedidos antigos.");
+ }else{
+  const {error}=await sb.from("products").delete().eq("id",id).eq("restaurant_id",restaurantId);
+  if(error){toast("Não foi possível excluir: "+error.message);return}data.products=data.products.filter(x=>String(x.id)!==String(id));toast("Produto excluído.");
+ }
+ renderProductTable();renderProducts();
 }
 function renderProductTable(){
- document.getElementById("productTable").innerHTML=data.products.map(p=>'<tr><td><b>'+esc(p.emoji+" "+p.name)+'</b></td><td>'+esc(p.cat)+'</td><td>'+money(p.price)+'</td><td>'+(p.available===false?"Indisponível":"Disponível")+'</td><td><button class="action" onclick="toggleProduct(\''+p.id+'\')">'+(p.available===false?"Ativar":"Pausar")+'</button></td></tr>').join("")||'<tr><td colspan="5">Este restaurante ainda não possui produtos no cardápio.</td></tr>';
+ const root=document.getElementById("productTable");if(!root)return;
+ const count=document.getElementById("productCount");if(count)count.textContent=data.products.length+" itens · "+data.products.filter(p=>p.available!==false).length+" ativos";
+ root.innerHTML=data.products.map(p=>{
+  const paused=p.available===false,photo=p.image||categoryPhoto[p.cat]||categoryPhoto["Lanches"];
+  return '<tr><td><img class="product-thumb" src="'+esc(photo)+'" alt="" loading="lazy"><b>'+esc(p.name)+'</b></td><td>'+esc(p.cat)+'</td><td>'+money(p.price)+'</td><td>'+(paused?"Pausado":"Disponível")+'</td><td><div class="product-actions"><button class="product-edit" onclick="editProduct(\''+p.id+'\')">Editar</button><button class="product-pause" onclick="toggleProduct(\''+p.id+'\')">'+(paused?"Ativar":"Pausar")+'</button><button class="product-delete" onclick="deleteProduct(\''+p.id+'\')">Excluir</button></div></td></tr>';
+ }).join("")||'<tr><td colspan="5">Nenhum produto cadastrado. Use o formulário acima para começar.</td></tr>';
 }
 function saleById(id){return data.orders.find(o=>Number(o.id)===Number(id))}
 async function updateOrderStatus(o,status,field){
