@@ -448,7 +448,20 @@ function setType(btn,type){document.querySelectorAll('.order-type button').forEa
 function openPayment(){if(!cart.length){toast('Adicione ao menos um produto');return}if(!data.cashOpen){closePosModal();toast('Caixa fechado. Abra um novo turno no controle de caixa.');go('cash');return}document.getElementById('payTotal').textContent=money(total());selectedPayment='Pix';document.querySelectorAll('.pay-option').forEach(b=>b.classList.toggle('selected',b.dataset.pay==='Pix'));paymentDetails();document.getElementById('paymentModal').classList.add('open')}
 function closeModal(){document.getElementById('paymentModal').classList.remove('open')}
 function selectPay(btn){selectedPayment=btn.dataset.pay;document.querySelectorAll('.pay-option').forEach(b=>b.classList.toggle('selected',b===btn));paymentDetails()}
-function paymentDetails(){let el=document.getElementById('paymentDetails');if(selectedPayment==='Pix'){el.innerHTML='<div class="pix-box"><div style="font-size:28px">PIX</div><b style="font-size:11px">Confirmação de recebimento</b><p style="font-size:9px;color:#847b91">Confira no aplicativo bancário se o valor entrou na conta do restaurante. Depois, confirme o pagamento para registrar o pedido.</p></div>'}else if(selectedPayment==='Crédito'||selectedPayment==='Débito'){el.innerHTML='<div class="field"><label>Referência da transação (opcional)</label><input id="cardRef" placeholder="NSU / autorização"></div><p style="font-size:9px;color:#8b8498">Registre a confirmação feita na maquininha. Nenhuma cobrança será enviada.</p>'}else{el.innerHTML='<div class="field"><label>Valor recebido</label><input id="cashReceived" type="number" min="'+total()+'" step=".01" placeholder="'+total().toFixed(2)+'" oninput="calcChange()"></div><div class="modal-total"><span>Troco</span><span id="changeValue">R$ 0,00</span></div>'}}
+function paymentDetails(){
+ const el=document.getElementById("paymentDetails"),btn=document.getElementById("confirmPay");
+ if(selectedPayment==="Fiado"){
+  const n=String(document.getElementById("customerName")?.value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;"),p=String(document.getElementById("customerWhatsApp")?.value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+  el.innerHTML='<div class="credit-settle-summary"><b>Venda a prazo</b><p>O pedido será registrado sem recebimento. A data de hoje ficará salva e o valor aparecerá na tela Fiado até a quitação.</p></div><div class="field"><label>Nome de quem ficará responsável pelo pagamento</label><input id="fiadoCustomerName" maxlength="160" value="'+n+'" placeholder="Nome do cliente"></div><div class="field"><label>WhatsApp (opcional)</label><input id="fiadoCustomerPhone" value="'+p+'" placeholder="DDD + telefone"></div>';
+  if(btn)btn.textContent="Registrar fiado";
+ }else if(selectedPayment==="Pix"){
+  el.innerHTML='<div class="pix-box"><b style="font-size:11px">Confirmação de recebimento</b><p style="font-size:9px;color:#847b91">Confira no aplicativo bancário se o valor entrou na conta do restaurante. Depois, confirme para registrar o pedido.</p></div>';if(btn)btn.textContent="Confirmar recebimento";
+ }else if(selectedPayment==="Crédito"||selectedPayment==="Débito"){
+  el.innerHTML='<div class="field"><label>Referência da transação (opcional)</label><input id="cardRef" placeholder="NSU / autorização"></div><p style="font-size:9px;color:#8b8498">Registre a confirmação feita na maquininha.</p>';if(btn)btn.textContent="Confirmar recebimento";
+ }else{
+  el.innerHTML='<div class="field"><label>Valor recebido</label><input id="cashReceived" type="number" min="'+total()+'" step=".01" placeholder="'+total().toFixed(2)+'" oninput="calcChange()"></div><div class="modal-total"><span>Troco</span><span id="changeValue">R$ 0,00</span></div>';if(btn)btn.textContent="Confirmar recebimento";
+ }
+}
 function calcChange(){let v=Number(document.getElementById('cashReceived').value||0);document.getElementById('changeValue').textContent=money(Math.max(0,v-total()))}
 function copyPixCode(){let code=document.getElementById('pixCode')?.textContent||'';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(code).then(()=>toast('Código copiado')).catch(()=>toast('Não foi possível copiar automaticamente'))}else toast('Código PIX demonstrativo exibido')}
 let lastSaleId=null;
@@ -781,24 +794,28 @@ function whatsappOpen(phone,message,order){
 async function confirmPayment(){
  if(!cart.length){toast("Adicione ao menos um produto");return}
  if(!data.cashOpen||!cashSessionId){closePosModal();toast("Caixa fechado. Abra um novo turno no controle de caixa.");go("cash");return}
- const received=selectedPayment==="Dinheiro"?Number(document.getElementById("cashReceived")?.value||0):total();
+ if(selectedPayment==="Fiado"){
+  const person=document.getElementById("fiadoCustomerName")?.value.trim()||"";
+  if(!enabledModules.fiado){toast("Ative Fiado nas Configurações para usar esta opção.");return}
+  if(!person){toast("Informe quem ficará responsável pelo pagamento.");document.getElementById("fiadoCustomerName")?.focus();return}
+  document.getElementById("customerName").value=person;
+  const phone=document.getElementById("fiadoCustomerPhone")?.value.trim();if(phone)document.getElementById("customerWhatsApp").value=phone;
+ }
+ const received=selectedPayment==="Fiado"?0:(selectedPayment==="Dinheiro"?Number(document.getElementById("cashReceived")?.value||0):total());
  if(selectedPayment==="Dinheiro"&&received<total()){toast("O valor recebido é menor que o total");return}
- const items=cart.map(p=>({product_id:p.id,product_name:p.name,quantity:p.qty,unit_price:p.price,total:p.qty*p.price,discount:0}));
- const orderPayload={restaurant_id:restaurantId,customer_name:document.getElementById("customerName").value.trim()||null,customer_phone:document.getElementById("customerWhatsApp").value.trim()||null,order_type:mapOrderType(orderType),table_label:orderType==="Mesa"?"Mesa":null,status:"preparing",payment_status:"paid",subtotal:subtotal(),discount,total:total(),created_by:currentUser.id};
+ const orderPayload={customer_name:document.getElementById("customerName").value.trim()||null,customer_phone:document.getElementById("customerWhatsApp").value.trim()||null,order_type:mapOrderType(orderType),table_label:orderType==="Mesa"?"Mesa":null,discount};
  const btn=document.getElementById("confirmPay");if(btn){btn.disabled=true;btn.textContent="Registrando pedido..."}
  try{
-  const {data:created,error}=await sb.functions.invoke("delivro-admin",{body:{
-   action:"create_order",restaurant_id:restaurantId,
-   order:{customer_name:orderPayload.customer_name,customer_phone:orderPayload.customer_phone,order_type:orderPayload.order_type,table_label:orderPayload.table_label,discount},
-   items:cart.map(p=>({product_id:p.id,quantity:p.qty,unit_price:p.price})),
-   payment_method:mapPaymentMethod(selectedPayment)
-  }});
+  const {data:created,error}=await sb.functions.invoke("delivro-admin",{body:{action:"create_order",restaurant_id:restaurantId,order:orderPayload,items:cart.map(p=>({product_id:p.id,quantity:p.qty,unit_price:p.price})),payment_method:mapPaymentMethod(selectedPayment)}});
   if(error)throw error;if(created?.error)throw new Error(created.error);const row=created?.order;if(!row)throw new Error("O servidor não retornou o pedido.");
-  const d=new Date(row.created_at||new Date().toISOString());
-  const order={id:Number(row.order_number),dbId:row.id,date:dateKey(d),time:timeNow(),items:cart.map(p=>({id:p.id,name:p.name,qty:p.qty,price:p.price})),subtotal:subtotal(),discount,total:total(),payment:selectedPayment,received,change:Math.max(0,received-total()),type:orderType,customer:orderPayload.customer_name||"",whatsapp:orderPayload.customer_phone||"",pickupCode:row.pickup_code||("DL-"+String(row.order_number).padStart(3,"0")),status:"Em preparo",dbStatus:"preparing"};
-  data.orders.push(order);lastSaleId=order.id;closeModal();clearCart();document.getElementById("customerName").value="";document.getElementById("customerWhatsApp").value="";closePosModal();go("sales");renderHomeKitchen();renderOrders();renderKitchen();renderCash();toast("Pedido "+order.pickupCode+" salvo e enviado para a cozinha");
+  const d=new Date(row.created_at||new Date().toISOString()),pending=selectedPayment==="Fiado";
+  const order={id:Number(row.order_number),dbId:row.id,date:dateKey(d),time:d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),items:cart.map(p=>({id:p.id,name:p.name,qty:p.qty,price:p.price})),subtotal:subtotal(),discount,total:total(),payment:selectedPayment,paymentStatus:pending?"pending":"paid",received,change:Math.max(0,received-total()),type:orderType,customer:orderPayload.customer_name||"",whatsapp:orderPayload.customer_phone||"",pickupCode:row.pickup_code||("DL-"+String(row.order_number).padStart(3,"0")),status:!enabledModules.kitchen&&row.status==="completed"?"Concluído":mapDbStatus(row.status),dbStatus:row.status,wasFiado:pending,creditCreatedAt:pending?row.created_at:null};
+  data.orders.push(order);lastSaleId=order.id;closeModal();clearCart();document.getElementById("customerName").value="";document.getElementById("customerWhatsApp").value="";closePosModal();
+  renderHomeKitchen();renderOrders();renderKitchen();renderCash();renderReports();renderDashboard();renderLiveRail();
+  if(pending&&enabledModules.fiado)loadCreditLedger().catch(e=>console.warn(e));
+  toast(pending?"Fiado registrado e adicionado às contas a receber.":"Pedido "+order.pickupCode+" registrado.");
  }catch(err){toast("Falha ao registrar o pedido: "+err.message)}
- finally{if(btn){btn.disabled=false;btn.textContent="Confirmar pagamento"}}
+ finally{if(btn){btn.disabled=false;btn.textContent=selectedPayment==="Fiado"?"Registrar fiado":"Confirmar recebimento"}}
 }
 async function cashMove(type){
  if(!data.cashOpen||!cashSessionId){toast("Caixa fechado");return}
