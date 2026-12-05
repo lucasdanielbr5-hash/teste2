@@ -23,6 +23,72 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 @media(max-width:760px){.app{display:block}.sidebar{position:fixed;z-index:30;left:-260px;top:0;width:245px;transition:.25s}.sidebar.open{left:0}.mobile-menu{display:inline-grid;place-items:center}.topbar{align-items:flex-start}.top-actions .search,.date-pill{display:none}main{padding:19px 15px 25px}.hero{min-height:150px;padding:19px}.hero h2{font-size:24px}.hero-art{font-size:55px;margin:0}.categories{grid-template-columns:repeat(3,1fr)}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.food-photo{height:105px}.rightbar{margin:0 15px 20px;padding:17px}.cart-list{max-height:230px}.stats{grid-template-columns:1fr 1fr}.cash-grid{grid-template-columns:1fr}.table-wrap{overflow:auto}.table{min-width:520px}}
 @media print{body{background:#fff}.sidebar,.topbar,.hero,.categories,.products,.rightbar,.toolbar,.no-print,.page-sub{display:none!important}.app{display:block}main{padding:0}.view{display:none!important}#reports.view{display:block!important}.panel,.stat{break-inside:avoid;border:1px solid #ddd;box-shadow:none}.print-title{display:block!important}button{display:none!important}}
 .print-title{display:none}
+
+/* Navegação recolhível e operação guiada */
+.menu-toggle{display:inline-grid;place-items:center;flex:none}
+.brand{white-space:nowrap}
+.nav{gap:6px}
+.nav button{gap:11px;min-height:44px}
+.nav-ico{width:36px;height:29px;flex:none;display:grid;place-items:center;border-radius:9px;background:#ffffff12;color:#d8cbed;font-size:8px;font-weight:900;letter-spacing:.25px}
+.nav button.active .nav-ico{background:#2b174e;color:#f4df28}
+.nav-text{min-width:0;white-space:normal;line-height:1.25}
+.operator-copy{min-width:0}
+.app.sidebar-collapsed{grid-template-columns:78px minmax(480px,1fr) 330px}
+.app.sidebar-collapsed .sidebar{padding:25px 9px 18px}
+.app.sidebar-collapsed .brand{font-size:0;text-align:center;padding:0 0 30px}
+.app.sidebar-collapsed .brand:before{content:"D";font:700 27px 'Playfair Display',serif;color:#fff}
+.app.sidebar-collapsed .brand span{display:none}
+.app.sidebar-collapsed .side-label,.app.sidebar-collapsed .nav-text,.app.sidebar-collapsed .promo,.app.sidebar-collapsed .operator-copy{display:none}
+.app.sidebar-collapsed .nav button{justify-content:center;padding:8px 3px;gap:0}
+.app.sidebar-collapsed .nav-ico{width:47px;height:42px;font-size:9px}
+.app.sidebar-collapsed .operator{justify-content:center;padding:15px 0 0}
+.app.sidebar-collapsed .avatar{flex:none}
+.mobile-scrim{display:none}
+.help-toggle{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:#5b4c70;font-size:10px;font-weight:800;white-space:nowrap}
+.help-toggle:hover{border-color:#cbbcf9;background:#f8f6ff}
+.help-mark{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#eee8ff;color:var(--purple);font-weight:900}
+.quick-flow{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin:-7px 0 23px;box-shadow:0 6px 20px #2a164208}
+.quick-flow-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.quick-flow-head strong{display:block;font-size:12px;color:#30243d}
+.quick-flow-head small{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.flow-live{font-size:8px;letter-spacing:.8px;font-weight:900;color:#5f4b7b;background:#f1edfa;border-radius:20px;padding:7px 9px;white-space:nowrap}
+.flow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.flow-step{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px 8px;border-right:1px solid #f0edf4}
+.flow-step:last-child{border-right:0}
+.flow-number{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#f0ecfa;color:var(--purple);font-size:9px;font-weight:900;flex:none}
+.flow-step b{display:block;font-size:9px;color:#382b48;margin:1px 0 4px}
+.flow-step small{display:block;font-size:8px;line-height:1.5;color:#91899b}
+.flow-step-action{flex-wrap:wrap}
+.flow-step-action button{margin-left:36px;background:#f1edff;color:var(--purple);padding:7px 9px;border-radius:8px;font-size:8px;font-weight:900;white-space:nowrap}
+.flow-step-action button:hover{background:var(--purple);color:#fff}
+.guide-modal{width:min(650px,100%)}
+.guide-intro{display:block;color:#8b8498;font-size:9px;margin-top:5px;line-height:1.5;font-weight:500;max-width:470px}
+.guide-steps{display:grid;gap:9px}
+.guide-step{display:flex;gap:12px;background:#faf9fc;border:1px solid #efebf3;border-radius:12px;padding:12px}
+.guide-step>span{width:29px;height:29px;flex:none;display:grid;place-items:center;border-radius:9px;background:#eee8ff;color:var(--purple);font-size:9px;font-weight:900}
+.guide-step b{font-size:11px;color:#332543}
+.guide-step p{font-size:9px;line-height:1.55;color:#756d80;margin:4px 0 7px}
+.guide-step button{background:transparent;color:var(--purple);padding:0;font-size:9px;font-weight:900}
+.guide-note{background:#fff9e2;border-radius:10px;padding:11px 12px;color:#75632a;font-size:9px;line-height:1.5;margin:13px 0 0}
+@media(max-width:1200px) and (min-width:761px){.app.sidebar-collapsed{grid-template-columns:78px minmax(420px,1fr)}}
+@media(max-width:900px) and (min-width:761px){.flow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.flow-step:nth-child(2){border-right:0}.flow-step:nth-child(3),.flow-step:nth-child(4){border-top:1px solid #f0edf4;padding-top:12px}}
+@media(max-width:760px){
+  .app.sidebar-collapsed{display:block}
+  .sidebar{padding:25px 17px 20px}
+  .sidebar.open{left:0}
+  .mobile-scrim{display:block;position:fixed;inset:0;background:#160b2d70;z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}
+  .mobile-scrim.active{opacity:1;pointer-events:auto}
+  .help-toggle{padding:8px 9px}
+  .quick-flow{padding:13px;margin:0 0 20px}
+  .flow-steps{grid-template-columns:1fr 1fr;gap:4px}
+  .flow-step{padding:9px 5px;border-right:0}
+  .flow-step:nth-child(2),.flow-step:nth-child(4){border-left:1px solid #f0edf4;padding-left:10px}
+  .flow-step:nth-child(3),.flow-step:nth-child(4){border-top:1px solid #f0edf4}
+  .flow-step-action button{margin-left:36px}
+  .quick-flow-head small{max-width:240px;line-height:1.5}
+  .top-actions{gap:6px}
+}
+@media(max-width:420px){.help-toggle>span:last-child{display:none}.quick-flow-head{align-items:flex-start}.flow-step{gap:6px}.flow-number{width:24px;height:24px}.flow-step-action button{margin-left:30px}}
 </style>
 </head>
 <body>
@@ -30,27 +96,36 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 <aside class="sidebar" id="sidebar">
   <div class="brand">Delivro<span>.</span></div>
   <div class="side-label">OPERAÇÃO</div>
-  <nav class="nav">
-    <button class="active" data-view="sales"><span class="nav-rule"></span> Frente de caixa</button>
-    <button data-view="orders"><span class="nav-rule"></span> Pedidos</button>
-    <button data-view="kitchen"><span class="nav-rule"></span> Preparação e retirada</button>
-    <button data-view="products"><span class="nav-rule"></span> Produtos</button>
-    <button data-view="cash"><span class="nav-rule"></span> Controle de caixa</button>
+  <nav class="nav" aria-label="Operação">
+    <button class="active" data-view="sales" title="Frente de caixa"><span class="nav-ico">PDV</span><span class="nav-text">Frente de caixa</span></button>
+    <button data-view="orders" title="Pedidos"><span class="nav-ico">PED</span><span class="nav-text">Pedidos</span></button>
+    <button data-view="kitchen" title="Preparação e retirada"><span class="nav-ico">PREP</span><span class="nav-text">Preparação e retirada</span></button>
+    <button data-view="products" title="Cardápio e produtos"><span class="nav-ico">CARD</span><span class="nav-text">Cardápio e produtos</span></button>
+    <button data-view="cash" title="Controle de caixa"><span class="nav-ico">CX</span><span class="nav-text">Controle de caixa</span></button>
   </nav>
   <div class="side-label">GESTÃO</div>
-  <nav class="nav">
-    <button data-view="reports"><span class="nav-rule"></span> Relatórios</button>
-    <button data-view="settings"><span class="nav-rule"></span> Configurações</button>
+  <nav class="nav" aria-label="Gestão">
+    <button data-view="reports" title="Relatórios"><span class="nav-ico">REL</span><span class="nav-text">Relatórios</span></button>
+    <button data-view="settings" title="Configurações"><span class="nav-ico">AJ</span><span class="nav-text">Configurações</span></button>
   </nav>
   <div class="side-bottom">
     <div class="promo"><b>Seu negócio,<br>em movimento.</b><p>Uma operação organizada começa com um caixa simples e eficiente.</p><button onclick="go('reports')">Ver desempenho ↗</button></div>
-    <div class="operator"><div class="avatar">CA</div><div><b>Caixa / Operador</b><small>Turno atual · Loja 01</small></div></div>
+    <div class="operator"><div class="avatar">CA</div><div class="operator-copy"><b>Caixa / Operador</b><small>Turno atual · Loja 01</small></div></div>
   </div>
 </aside>
 <main>
-  <div class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Vamos movimentar o salão hoje?</p></div></div><div class="top-actions"><div class="search"><span>⌕</span><input id="search" placeholder="Buscar produto..." oninput="renderProducts()"></div><span class="date-pill" id="today"></span><button class="icon-btn" onclick="toast('Nenhuma notificação nova')">♧</button><button class="icon-btn" onclick="go('settings')">⚙</button></div></div>
+  <div class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="icon-btn menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu" aria-expanded="true">☰</button><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Vamos movimentar o salão hoje?</p></div></div><div class="top-actions"><div class="search"><span>⌕</span><input id="search" placeholder="Buscar produto..." oninput="renderProducts()"></div><span class="date-pill" id="today"></span><button class="help-toggle" onclick="openGuide()" title="Abrir guia de operação"><span class="help-mark">?</span><span>Como usar</span></button><button class="icon-btn" onclick="toast('Nenhuma notificação nova')">♧</button><button class="icon-btn" onclick="go('settings')">⚙</button></div></div>
   <section id="sales" class="view active">
     <div class="hero"><div class="hero-copy"><span class="eyebrow">SABOR QUE ENCANTA · DESDE 2020</span><h2>O melhor da casa,<br>na palma da mão.</h2><p>Atendimento ágil, pedidos organizados e uma experiência que dá vontade de voltar.</p></div><div class="hero-art">🍽️</div></div>
+    <div class="quick-flow">
+      <div class="quick-flow-head"><div><strong>Fluxo do atendimento</strong><small>Siga esta sequência para não deixar nenhum pedido passar</small></div><span class="flow-live">ROTINA DO CAIXA</span></div>
+      <div class="flow-steps">
+        <div class="flow-step"><span class="flow-number">01</span><div><b>Monte o pedido</b><small>Escolha os produtos e confira as quantidades</small></div></div>
+        <div class="flow-step"><span class="flow-number">02</span><div><b>Receba o pagamento</b><small>Confira o total e confirme a forma recebida</small></div></div>
+        <div class="flow-step"><span class="flow-number">03</span><div><b>Acompanhe o preparo</b><small>O pedido pago entra na fila da cozinha</small></div></div>
+        <div class="flow-step flow-step-action"><span class="flow-number">04</span><div><b>Entregue ao cliente</b><small>Marque como pronto, avise e confirme a retirada</small></div><button onclick="go('kitchen')">Abrir preparação →</button></div>
+      </div>
+    </div>
     <div class="section-head"><h3>Explore por categoria</h3><button onclick="filterCategory('Todos')">Ver todas</button></div>
     <div class="categories" id="categories"></div>
     <div class="section-head"><h3>Mais pedidos</h3><button onclick="filterCategory('Todos')">Cardápio completo ↗</button></div>
@@ -91,6 +166,16 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
   <button class="checkout" onclick="openPayment()">Ir para pagamento →</button><button class="clear" onclick="clearCart()">Limpar pedido</button><div class="hint">Pedido local · Não enviado à cozinha</div>
 </aside>
 </div>
+<div class="mobile-scrim" id="mobileScrim" onclick="closeMobileSidebar()"></div><div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuide()"><div class="modal guide-modal"><div class="modal-head"><div><h2>Como operar o Delivro</h2><small class="guide-intro">Um passo a passo simples para o atendimento fluir, inclusive nos horários de movimento.</small></div><button class="close" onclick="closeGuide()" aria-label="Fechar guia">✕</button></div>
+    <div class="guide-steps">
+      <article class="guide-step"><span>01</span><div><b>Monte o pedido no caixa</b><p>Escolha os produtos no cardápio. No painel à direita, ajuste quantidades, tipo do pedido e dados do cliente quando necessário.</p><button onclick="closeGuide();go('sales')">Ir para frente de caixa →</button></div></article>
+      <article class="guide-step"><span>02</span><div><b>Confira e registre o pagamento</b><p>Revise os itens e o total. Clique em “Ir para pagamento”, selecione a forma recebida e confirme. Nesta demonstração, nenhuma cobrança real é feita.</p><button onclick="closeGuide();go('sales')">Voltar ao caixa →</button></div></article>
+      <article class="guide-step"><span>03</span><div><b>Acompanhe a cozinha</b><p>Depois do pagamento, o pedido aparece em “Em preparo”. Quando a cozinha terminar, use “Prato pronto · liberar chamada”.</p><button onclick="closeGuide();go('kitchen')">Abrir preparação e retirada →</button></div></article>
+      <article class="guide-step"><span>04</span><div><b>Avise e confirme a entrega</b><p>Na coluna “Prontos para retirada”, chame o cliente pelo WhatsApp. Depois que o pedido for entregue, confirme a retirada para concluir o atendimento.</p><button onclick="closeGuide();go('kitchen')">Ver pedidos da cozinha →</button></div></article>
+      <article class="guide-step"><span>05</span><div><b>Controle o turno</b><p>Use “Controle de caixa” para conferir entradas, registrar suprimentos ou sangrias e fechar o turno ao final da operação.</p><button onclick="closeGuide();go('cash')">Abrir controle de caixa →</button></div></article>
+    </div>
+    <p class="guide-note"><b>Dica para horário de pico:</b> finalize um pedido por vez e acompanhe a fila em “Preparação e retirada”. Não confirme a retirada antes de entregar o pedido ao cliente.</p>
+  </div></div>
 <div class="modal-backdrop" id="paymentModal"><div class="modal"><div class="modal-head"><h2>Finalizar pagamento</h2><button class="close" onclick="closeModal()">✕</button></div><div class="modal-total"><span>Total a pagar</span><span id="payTotal">R$ 0,00</span></div><div class="field"><label>Forma de pagamento</label><div class="pay-options"><button class="pay-option selected" data-pay="Pix" onclick="selectPay(this)"><span class="payment-word">PIX</span><b>PIX</b><small>Pagamento instantâneo</small></button><button class="pay-option" data-pay="Crédito" onclick="selectPay(this)"><span class="payment-word">CR</span><b>Crédito</b><small>Cartão de crédito</small></button><button class="pay-option" data-pay="Débito" onclick="selectPay(this)"><span class="payment-word">DB</span><b>Débito</b><small>Cartão de débito</small></button><button class="pay-option" data-pay="Dinheiro" onclick="selectPay(this)"><span class="payment-word">R$</span><b>Dinheiro</b><small>Espécie</small></button></div></div><div id="paymentDetails"></div><button class="checkout" id="confirmPay" onclick="confirmPayment()">Confirmar recebimento</button><p style="font-size:8px;color:#aaa;text-align:center;margin:10px 0 0">Modo demonstração · Não realiza cobrança real.</p></div></div>
 <div class="modal-backdrop" id="successModal"><div class="modal success-modal"><div class="modal-head"><h2>Pedido registrado</h2><button class="close" onclick="finishSale()">×</button></div><div class="ticket-card"><small>SENHA DE RETIRADA</small><strong id="successPickupCode">DL-001</strong><p id="successCustomer">Pedido confirmado. Aguarde o chamado para retirar no balcão.</p></div><p class="success-copy">Como deseja compartilhar os dados com o cliente?</p><button class="whatsapp-btn" onclick="sendSaleReceipt(lastSaleId)"><span class="wa-label">WA</span><span><b>Enviar recibo pelo WhatsApp</b><small>Itens, valores e forma de pagamento</small></span><span class="wa-arrow">↗</span></button><button class="whatsapp-btn secondary" onclick="sendPickupCode(lastSaleId)"><span class="wa-label">WA</span><span><b>Enviar senha de retirada</b><small>O cliente recebe o código do pedido</small></span><span class="wa-arrow">↗</span></button><button class="checkout" style="margin-top:12px" onclick="finishSale()">Concluir atendimento</button></div></div>
 <div class="modal-backdrop" id="closeModal"><div class="modal"><div class="modal-head"><h2>Fechamento de caixa</h2><button class="close" onclick="document.getElementById('closeModal').classList.remove('open')">✕</button></div><div id="closeSummary"></div><button class="checkout" onclick="printClose()">Imprimir / salvar PDF</button></div></div>
@@ -115,7 +200,27 @@ let cart=[],category='Todos',discount=0,orderType='Mesa',selectedPayment='Pix',o
 function persist(){localStorage.setItem('delivroData',JSON.stringify(data))}
 function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function brDate(d=new Date()){return d.toLocaleDateString('pt-BR')}
-function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));document.getElementById('sidebar').classList.remove('open');if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
+function toggleSidebar(){
+  const sidebar=document.getElementById('sidebar'),scrim=document.getElementById('mobileScrim'),btn=document.getElementById('menuToggle');
+  if(window.innerWidth<=760){
+    const open=sidebar.classList.toggle('open');
+    scrim.classList.toggle('active',open);
+    btn.setAttribute('aria-expanded',String(open));
+  }else{
+    const collapsed=document.querySelector('.app').classList.toggle('sidebar-collapsed');
+    localStorage.setItem('delivroSidebarCollapsed',collapsed?'1':'0');
+    btn.setAttribute('aria-expanded',String(!collapsed));
+    btn.title=collapsed?'Expandir menu':'Recolher menu';
+  }
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mobileScrim').classList.remove('active');
+  if(window.innerWidth<=760)document.getElementById('menuToggle').setAttribute('aria-expanded','false');
+}
+function openGuide(){document.getElementById('guideModal').classList.add('open')}
+function closeGuide(){document.getElementById('guideModal').classList.remove('open')}
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));closeMobileSidebar();if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
 document.getElementById('greeting').textContent='Olá, '+(data.settings.operator||'operador')+'!';
@@ -166,7 +271,7 @@ function openNewShift(){if(!confirm('Abrir novo turno com fundo de R$ 150,00?'))
 function printClose(){window.print()}
 function renderReports(){let all=data.orders,period=document.getElementById('reportPeriod')?.value||'today',orders=period==='today'?all.filter(o=>o.date===todayKey()):all,totalV=orders.reduce((s,o)=>s+o.total,0),avg=orders.length?totalV/orders.length:0;document.getElementById('reportStats').innerHTML=stat('Faturamento',money(totalV),'No período selecionado')+stat('Pedidos',orders.length,'Vendas concluídas')+stat('Ticket médio',money(avg),'Média por pedido');let pays=['Pix','Crédito','Débito','Dinheiro'];document.getElementById('paymentReport').innerHTML=pays.map(p=>{let n=orders.filter(o=>o.payment===p).reduce((s,o)=>s+o.total,0),pct=totalV?n/totalV*100:0;return '<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px"><b>'+p+'</b><span>'+money(n)+' · '+pct.toFixed(1)+'%</span></div><div style="height:8px;background:#f0edf5;border-radius:9px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#6842d8,#a58cf0);border-radius:9px"></div></div></div>'}).join('');let map={};orders.forEach(o=>o.items.forEach(i=>{map[i.name]??={qty:0,total:0};map[i.name].qty+=i.qty;map[i.name].total+=i.qty*i.price}));let best=Object.entries(map).sort((a,b)=>b[1].qty-a[1].qty);document.getElementById('bestProducts').innerHTML=best.map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+v.qty+'</td><td><b>'+money(v.total)+'</b></td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';document.getElementById('reportOrders').innerHTML=orders.slice().reverse().map(o=>'<tr><td>#'+String(o.id).padStart(3,'0')+'</td><td>'+o.date.split('-').reverse().join('/')+'</td><td>'+o.payment+'</td><td>'+money(o.total)+'</td></tr>').join('')||'<tr><td colspan="4">Sem vendas no período.</td></tr>'}
 function saveSettings(){data.settings.store=document.getElementById('storeName').value.trim()||'Restaurante';data.settings.operator=document.getElementById('operatorName').value.trim()||'Operador';persist();document.getElementById('greeting').textContent='Olá, '+data.settings.operator+'!';toast('Configurações salvas')}
-function init(){document.getElementById('storeName').value=data.settings.store;document.getElementById('operatorName').value=data.settings.operator;renderCategories();renderProducts();renderCart();renderOrders();renderKitchen();renderCash();renderReports()}
+function init(){if(window.innerWidth>760&&localStorage.getItem('delivroSidebarCollapsed')==='1'){document.querySelector('.app').classList.add('sidebar-collapsed');document.getElementById('menuToggle').setAttribute('aria-expanded','false');document.getElementById('menuToggle').title='Expandir menu'}document.getElementById('storeName').value=data.settings.store;document.getElementById('operatorName').value=data.settings.operator;renderCategories();renderProducts();renderCart();renderOrders();renderKitchen();renderCash();renderReports()}
 init();
 </script>
 </body>
