@@ -448,14 +448,15 @@ async function bootDelivro(){
   if(memberError)throw memberError;
   if(!members?.length){await sb.auth.signOut();showLogin("Esta conta não possui um restaurante ativo vinculado. Fale com o responsável.");return}
   currentMembership=members[0];restaurantId=currentMembership.restaurant_id;
-  const [restRes,subRes]=await Promise.all([
+  const [restRes,accessRes]=await Promise.all([
    sb.from("restaurants").select("id,name,slug,status").eq("id",restaurantId).maybeSingle(),
-   sb.from("restaurant_subscriptions").select("status").eq("restaurant_id",restaurantId).maybeSingle()
+   sb.functions.invoke("delivro-admin",{body:{action:"check_restaurant_access",restaurant_id:restaurantId}})
   ]);
   if(restRes.error)throw restRes.error;
+  if(accessRes.error)throw accessRes.error;
   currentRestaurant=restRes.data;
-  if(!currentRestaurant||currentRestaurant.status!=="active"||!subRes.data||!["trial","active"].includes(subRes.data.status)){
-    await sb.auth.signOut();showLogin("O acesso deste restaurante está suspenso ou indisponível. Entre em contato com o Delivro.");return;
+  if(!currentRestaurant||currentRestaurant.status!=="active"||!accessRes.data?.allowed){
+    await sb.auth.signOut();showLogin(accessRes.data?.reason||"O acesso deste restaurante está suspenso ou indisponível. Entre em contato com o Delivro.");return;
   }
   await loadCloudData();
   cloudReady=true;
@@ -565,11 +566,13 @@ async function confirmPayment(){
  const orderPayload={restaurant_id:restaurantId,customer_name:document.getElementById("customerName").value.trim()||null,customer_phone:document.getElementById("customerWhatsApp").value.trim()||null,order_type:mapOrderType(orderType),table_label:orderType==="Mesa"?"Mesa":null,status:"preparing",payment_status:"paid",subtotal:subtotal(),discount,total:total(),created_by:currentUser.id};
  const btn=document.getElementById("confirmPay");if(btn){btn.disabled=true;btn.textContent="Registrando pedido..."}
  try{
-  const {data:row,error}=await sb.from("orders").insert(orderPayload).select().single();if(error)throw error;
-  const itemResult=await sb.from("order_items").insert(items.map(i=>({...i,restaurant_id:restaurantId,order_id:row.id})));
-  if(itemResult.error){await sb.from("orders").delete().eq("id",row.id);throw itemResult.error}
-  const paymentResult=await sb.from("payments").insert({restaurant_id:restaurantId,order_id:row.id,method:mapPaymentMethod(selectedPayment),status:"paid",amount:total(),received_by:currentUser.id});
-  if(paymentResult.error){await sb.from("order_items").delete().eq("order_id",row.id);await sb.from("orders").delete().eq("id",row.id);throw paymentResult.error}
+  const {data:created,error}=await sb.functions.invoke("delivro-admin",{body:{
+   action:"create_order",restaurant_id:restaurantId,
+   order:{customer_name:orderPayload.customer_name,customer_phone:orderPayload.customer_phone,order_type:orderPayload.order_type,table_label:orderPayload.table_label,discount},
+   items:cart.map(p=>({product_id:p.id,quantity:p.qty,unit_price:p.price})),
+   payment_method:mapPaymentMethod(selectedPayment)
+  }});
+  if(error)throw error;if(created?.error)throw new Error(created.error);const row=created?.order;if(!row)throw new Error("O servidor não retornou o pedido.");
   const d=new Date(row.created_at||new Date().toISOString());
   const order={id:Number(row.order_number),dbId:row.id,date:dateKey(d),time:timeNow(),items:cart.map(p=>({id:p.id,name:p.name,qty:p.qty,price:p.price})),subtotal:subtotal(),discount,total:total(),payment:selectedPayment,received,change:Math.max(0,received-total()),type:orderType,customer:orderPayload.customer_name||"",whatsapp:orderPayload.customer_phone||"",pickupCode:row.pickup_code||("DL-"+String(row.order_number).padStart(3,"0")),status:"Em preparo",dbStatus:"preparing"};
   data.orders.push(order);lastSaleId=order.id;closeModal();clearCart();document.getElementById("customerName").value="";document.getElementById("customerWhatsApp").value="";closePosModal();go("sales");renderHomeKitchen();renderOrders();renderKitchen();renderCash();toast("Pedido "+order.pickupCode+" salvo e enviado para a cozinha");
