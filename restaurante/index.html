@@ -192,6 +192,40 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 @media(max-width:650px){.timed-heading{flex-direction:column}.timed-heading .primary{width:100%}.timed-stats{gap:7px}.timed-stat{padding:11px}.timed-stat strong{font-size:19px}.timed-group{padding:12px}.timed-resource{padding:12px}}
 
 </style>
+<style>
+/* Delivro: menu fixo, dashboard visual e monitoramento ao vivo */
+.app,.app.sidebar-collapsed{grid-template-columns:196px minmax(0,1fr) 318px!important;align-items:start}
+.sidebar{position:sticky!important;left:auto!important;top:0!important;width:auto!important;height:100vh!important;min-height:100vh!important;z-index:20;padding:20px 12px!important}
+.sidebar .brand{font-size:24px!important;text-align:left!important;padding:0 9px 17px!important}.sidebar .brand:before{content:none!important}
+.sidebar .side-label{display:block!important;margin:12px 0 8px!important;padding:0 9px!important;color:#b8a6d6!important}
+.management-nav{display:block!important;margin-top:16px!important;border-top:1px solid #ffffff1b!important;padding-top:9px!important}.management-nav summary{display:none!important}.management-nav .nav{margin-top:7px!important}
+.nav{display:grid!important;gap:5px!important}.nav button{width:100%!important;display:flex!important;justify-content:flex-start!important;gap:10px!important;padding:8px 9px!important;color:#c8bfd8;border-radius:12px!important;font-size:10px!important}
+.nav button.active{background:#f4df28!important;color:#211044!important}.nav-photo{width:37px;height:34px;flex:0 0 37px;object-fit:cover;border-radius:9px;box-shadow:0 3px 9px #0003}.nav-text{font-size:10px;line-height:1.25;font-weight:800}
+.mode-switch{width:100%;margin:12px 0 8px;padding:11px 10px;border-radius:10px;background:#f4df28;color:#211044;font-weight:900;font-size:10px;text-align:left}.mode-switch:hover{background:#fff29b}
+.owner-mode-top{background:#f4df28;color:#211044;border-radius:10px;padding:9px 11px;font-size:10px;font-weight:900;white-space:nowrap}
+main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.top-actions{flex-wrap:wrap;justify-content:flex-end}
+.live-rail{background:#fff;border-left:1px solid #eeeaf4;position:sticky;top:0;height:100vh;min-height:100vh;overflow-y:auto;padding:22px 16px 18px;box-shadow:-8px 0 28px #25113a08}
+.live-rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:17px}.live-rail-head h2{font-size:18px;margin:5px 0 0;letter-spacing:-.5px}
+.live-indicator{display:inline-flex;align-items:center;gap:6px;background:#eaf8f0;color:#168455;border-radius:30px;padding:7px 9px;font-size:8px;font-weight:900;letter-spacing:.6px}.live-indicator i,.live-dot{width:7px;height:7px;border-radius:50%;background:#19a66b;display:inline-block;box-shadow:0 0 0 4px #19a66b20}
+.live-venue{height:112px;border-radius:15px;overflow:hidden;position:relative;margin-bottom:15px;background:#241a31}.live-venue img{width:100%;height:100%;object-fit:cover;display:block;opacity:.78}.live-venue:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#100a19d9)}.live-venue div{position:absolute;z-index:1;left:13px;bottom:12px;color:#fff}.live-venue b{display:block;font-size:15px}.live-venue span{display:block;font-size:9px;color:#e6dfed;margin-top:3px}
+.live-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 20px}.live-mini-stat{background:#f7f5fa;border:1px solid #eeeaf4;border-radius:11px;padding:10px 8px;min-width:0}.live-mini-stat strong{font-size:18px;display:block}.live-mini-stat small{font-size:8px;color:#8b8498;line-height:1.3;display:block;margin-top:3px}
+.live-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 0 9px}.live-section-head b{font-size:11px}.live-section-head button{background:transparent;color:#6842d8;font-size:9px;font-weight:900}
+.live-pool-list,.live-order-list{display:grid;gap:8px}.live-pool-card{background:#fff;border:1px solid #eeeaf4;border-radius:13px;padding:11px;display:grid;gap:8px}.live-pool-card.expired{border-color:#f0c7c7;background:#fffafa}
+.live-pool-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.live-pool-name{font-size:11px;font-weight:900}.live-pool-service{font-size:8px;color:#8b8498;margin-top:2px}.live-pool-state{font-size:7px;font-weight:900;letter-spacing:.4px;border-radius:20px;padding:5px 7px;background:#eaf8f0;color:#168455;white-space:nowrap}.live-pool-state.busy{background:#f0ebff;color:#6842d8}.live-pool-state.expired{background:#fff0f0;color:#b63838}.live-pool-state.maintenance{background:#f1f1f3;color:#777}
+.live-pool-clock{font-size:22px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#281a3e}.live-pool-card.expired .live-pool-clock{color:#b63838}.live-pool-meta{font-size:8px;color:#8b8498}.live-pool-action{width:100%;border-radius:8px;padding:9px;background:#6842d8;color:#fff;font-size:9px;font-weight:900}.live-pool-action.pay{background:#b83c3c}.live-pool-action:disabled{background:#efedf2;color:#81798b}
+.live-order-card{display:flex;justify-content:space-between;gap:9px;align-items:center;border:1px solid #eeeaf4;border-radius:11px;padding:10px}.live-order-card b{font-size:9px;display:block}.live-order-card small{font-size:8px;color:#8b8498}.live-order-pill{font-size:7px;font-weight:900;background:#fff4df;color:#946313;padding:5px 7px;border-radius:20px;white-space:nowrap}.live-foot{display:flex;align-items:center;gap:8px;color:#8b8498;font-size:8px;border-top:1px solid #eeeaf4;margin-top:18px;padding-top:13px}
+.dashboard-hero{display:grid;grid-template-columns:1.1fr .9fr;min-height:205px;background:#22143c;border-radius:19px;overflow:hidden;margin:2px 0 18px;color:#fff;box-shadow:0 14px 35px #26133b18}.dashboard-hero-copy{padding:24px 25px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.dashboard-kicker{font-size:8px;font-weight:900;letter-spacing:1.4px;color:#8b71dc}.dashboard-hero h2{font-size:25px;line-height:1.08;letter-spacing:-1px;margin:9px 0}.dashboard-hero p{font-size:10px;color:#d1c5e7;line-height:1.6;margin:0 0 14px;max-width:330px}.dashboard-cta{background:#f4df28;color:#211044;border-radius:9px;padding:10px 13px;font-size:9px;font-weight:900}.dashboard-cta span{padding-left:12px}.dashboard-hero-photo{position:relative;min-height:205px}.dashboard-hero-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:.8}.dashboard-hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#22143c 0%,transparent 65%)}
+.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.dashboard-stat{background:#fff;border:1px solid #eeeaf4;border-radius:13px;padding:14px 13px;min-width:0}.dashboard-stat small{font-size:8px;color:#8b8498;font-weight:700}.dashboard-stat strong{display:block;font-size:20px;letter-spacing:-.7px;margin:7px 0 3px}.dashboard-stat em{font-size:8px;color:#168455;font-style:normal}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:13px}.dashboard-panel{background:#fff;border:1px solid #eeeaf4;border-radius:15px;padding:16px;min-width:0}.dashboard-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}.dashboard-panel-head h3{font-size:15px;margin:4px 0}.dashboard-panel-head p{font-size:9px;color:#8b8498;margin:0;line-height:1.45}.dashboard-panel-head button{background:#f1edff;color:#6842d8;border-radius:8px;padding:8px 10px;font-size:8px;font-weight:900;white-space:nowrap}
+.dashboard-pool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dashboard-pool-tile{border:1px solid #eeeaf4;border-radius:12px;padding:12px;min-width:0}.dashboard-pool-tile.expired{border-color:#efc6c6;background:#fffafa}.dashboard-pool-tile h4{font-size:11px;margin:0 0 4px}.dashboard-pool-tile p{font-size:8px;color:#8b8498;margin:0 0 8px}.dashboard-pool-tile strong{font-size:19px;display:block;font-variant-numeric:tabular-nums;margin:6px 0}.dashboard-pool-tile button{width:100%;padding:8px;border-radius:8px;background:#6842d8;color:#fff;font-size:8px;font-weight:900}.dashboard-pool-tile button.pay{background:#b83c3c}
+.dashboard-orders{display:grid;gap:8px}.dashboard-order{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #f0edf4;padding:9px 0}.dashboard-order:last-child{border-bottom:0}.dashboard-order b{font-size:9px;display:block}.dashboard-order small{font-size:8px;color:#8b8498}.dashboard-order strong{font-size:9px;white-space:nowrap}.dashboard-empty,.live-empty{font-size:9px;color:#8b8498;padding:14px;text-align:center;background:#f8f7fa;border-radius:10px;line-height:1.5}
+.food-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.owner-unlock-backdrop{z-index:500;display:none;position:fixed;inset:0;background:#160b2dcc;align-items:center;justify-content:center;padding:18px}.owner-unlock-backdrop.open{display:flex}.owner-unlock-card{width:min(430px,100%);padding:27px;background:#fff;border-radius:19px;box-shadow:0 25px 90px #0005}.owner-unlock-card h2{font-size:21px;margin:8px 0}.owner-unlock-card p{font-size:10px;color:#8b8498;line-height:1.6;margin:0 0 17px}.owner-unlock-card label{display:block;font-size:10px;font-weight:900;margin-bottom:7px}.owner-unlock-card input{width:100%;padding:12px;border:1px solid #e7e1ef;border-radius:10px;font-size:12px}.owner-unlock-error{display:none;color:#b63838;background:#fff0f0;border-radius:8px;padding:9px;font-size:9px;margin-top:9px}.owner-unlock-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px;flex-wrap:wrap}.owner-cancel,.owner-confirm{border-radius:9px;padding:10px 12px;font-size:9px;font-weight:900}.owner-cancel{background:#f1eff4;color:#655b71}.owner-confirm{background:#6842d8;color:#fff}
+@media(max-width:1180px){.app,.app.sidebar-collapsed{grid-template-columns:178px minmax(0,1fr) 285px!important}.nav-photo{width:32px;height:31px;flex-basis:32px}.dashboard-grid{grid-template-columns:1fr}.dashboard-hero h2{font-size:22px}}
+@media(max-width:760px){.app,.app.sidebar-collapsed{display:grid!important;grid-template-columns:minmax(0,1fr)!important}.sidebar{position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;min-height:0!important;padding:11px 12px!important;display:block!important}.sidebar .brand{font-size:19px!important;padding:0 4px 9px!important}.sidebar .side-label{margin:7px 0 6px!important;padding-left:4px!important}.sidebar>.nav,.management-nav .nav{display:flex!important;overflow-x:auto;gap:6px!important;padding-bottom:5px}.nav button{width:auto!important;flex:0 0 auto;white-space:nowrap;padding:6px 8px!important;gap:7px!important}.nav-photo{width:29px;height:28px;flex-basis:29px}.nav-text{font-size:9px}.management-nav{margin-top:6px!important;padding-top:7px!important}.side-bottom,.promo,.operator,.logout-pos{display:none!important}main{padding:15px 12px 22px!important}.topbar{gap:7px;margin-bottom:16px}.greeting h1{font-size:20px}.top-actions{gap:6px}.dashboard-hero{grid-template-columns:1fr;min-height:0}.dashboard-hero-copy{padding:20px}.dashboard-hero-photo{min-height:125px}.dashboard-hero-photo:after{background:linear-gradient(0deg,#22143c,transparent)}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}.dashboard-pool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-rail{position:relative;height:auto;min-height:0;overflow:visible;border-left:0;border-top:1px solid #eeeaf4;padding:17px 12px}.live-pool-list{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-mode-top{font-size:8px;padding:8px}.mobile-scrim{display:none!important}}
+@media(max-width:420px){.dashboard-panel{padding:12px}.dashboard-pool-grid,.live-pool-list{grid-template-columns:1fr}.dashboard-panel-head{flex-direction:column}.dashboard-panel-head button{align-self:flex-start}.owner-mode-top{max-width:120px;white-space:normal}}
+@media print{.live-rail{display:none!important}.app,.app.sidebar-collapsed{display:block!important}}
+</style>
 </head>
 <body>
 <section id="authGate" class="auth-gate"><div class="auth-card">
@@ -206,28 +240,38 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand">Delivro<span>.</span></div>
-  <div class="side-label">ATENDIMENTO</div>
-  <nav class="nav" aria-label="Atendimento">
-    <button class="active" data-view="sales" title="Atendimento"><span class="nav-ico">ATD</span><span class="nav-text">Atendimento</span></button>
-    <button data-view="kitchen" title="Preparação e retirada"><span class="nav-ico">PREP</span><span class="nav-text">Preparação e retirada</span></button>
+  <div class="side-label">OPERAÇÃO</div>
+  <nav class="nav" aria-label="Operação">
+    <button class="active" data-view="dashboard" title="Visão geral"><img class="nav-photo" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Visão geral</span></button>
+    <button data-view="sales" title="Atendimento"><img class="nav-photo" src="https://images.unsplash.com/photo-1555992336-03a23c7b20ee?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Atendimento</span></button>
+    <button data-view="kitchen" title="Preparação e retirada"><img class="nav-photo" src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Cozinha e retirada</span></button>
   </nav>
-  <details class="management-nav"><summary>ÁREA DE GESTÃO</summary><nav class="nav" aria-label="Gestão">
-    <button data-view="orders" title="Histórico de pedidos"><span class="nav-ico">PED</span><span class="nav-text">Pedidos</span></button>
-    <button data-view="products" title="Cardápio e produtos"><span class="nav-ico">CARD</span><span class="nav-text">Cardápio e produtos</span></button>
-    <button data-view="cash" title="Controle de caixa"><span class="nav-ico">CX</span><span class="nav-text">Controle de caixa</span></button>
-    <button data-view="services" title="Serviços por tempo"><span class="nav-ico">TMP</span><span class="nav-text">Serviços por tempo</span></button>
-    <button data-view="reports" title="Relatórios"><span class="nav-ico">REL</span><span class="nav-text">Relatórios</span></button>
-    <button data-view="settings" title="Configurações"><span class="nav-ico">AJ</span><span class="nav-text">Configurações</span></button>
-  </nav></details>
+  <div class="management-nav">
+    <div class="side-label">GESTÃO</div>
+    <nav class="nav" aria-label="Gestão">
+      <button data-view="orders" title="Histórico de pedidos"><img class="nav-photo" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Pedidos</span></button>
+      <button data-view="products" title="Cardápio e produtos"><img class="nav-photo" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Cardápio e produtos</span></button>
+      <button data-view="cash" title="Controle de caixa"><img class="nav-photo" src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Controle de caixa</span></button>
+      <button data-view="services" title="Sinuca e serviços por tempo"><img class="nav-photo" src="https://images.unsplash.com/photo-1682409375311-804d36eb754a?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Sinuca e serviços</span></button>
+      <button data-view="reports" title="Relatórios"><img class="nav-photo" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Relatórios</span></button>
+      <button data-view="settings" title="Configurações"><img class="nav-photo" src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=120&q=75" alt=""><span class="nav-text">Configurações</span></button>
+    </nav>
+  </div>
   <div class="side-bottom">
     <div class="promo"><b>Seu negócio,<br>em movimento.</b><p>Uma operação organizada começa com um caixa simples e eficiente.</p><button onclick="go('reports')">Ver desempenho ↗</button></div>
     <div class="operator"><div class="avatar">CA</div><div class="operator-copy"><b>Caixa / Operador</b><small>Turno atual · Loja 01</small></div></div>
-    <button class="logout-pos" onclick="logoutDelivro()">Sair da conta</button>
+    <button class="mode-switch" id="modeSwitchBtn" onclick="switchOperatorMode()">Mudar para conta do atendente</button><button class="logout-pos" onclick="logoutDelivro()">Sair da conta</button>
   </div>
 </aside>
 <main>
-  <div class="topbar"><div class="topbar-left"><button class="icon-btn menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu" aria-expanded="true">☰</button><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Pedidos e retiradas em um só lugar.</p></div></div><div class="top-actions"><span class="date-pill" id="today"></span><button class="help-toggle" onclick="openGuide()" title="Abrir guia de operação"><span class="help-mark">?</span><span>Como usar</span></button></div></div>
-  <section id="sales" class="view active">
+  <div class="topbar"><div class="topbar-left"><div class="greeting"><h1 id="greeting">Olá, operador!</h1><p>Pedidos e retiradas em um só lugar.</p></div></div><div class="top-actions"><span class="date-pill" id="today"></span><button class="help-toggle" onclick="openGuide()" title="Abrir guia de operação"><span class="help-mark">?</span><span>Como usar</span></button><button class="owner-mode-top" id="modeSwitchTop" onclick="switchOperatorMode()" style="display:none">Mudar para conta do atendente</button></div></div>
+  <section id="dashboard" class="view active">
+<div class="dashboard-hero"><div class="dashboard-hero-copy"><span class="dashboard-kicker">CENTRAL DE OPERAÇÕES</span><h2>Seu restaurante, em tempo real.</h2><p>Pedidos, caixa e serviços acompanhados em uma única tela.</p><button class="dashboard-cta" onclick="go('services')">Acompanhar sinuca <span>→</span></button></div><div class="dashboard-hero-photo"><img src="https://images.unsplash.com/photo-1682409375311-804d36eb754a?auto=format&fit=crop&w=1000&q=85" alt="Mesa de sinuca em um salão"></div></div>
+<div class="dashboard-stats" id="dashboardStats"></div>
+<div class="dashboard-grid"><section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">SERVIÇOS POR TEMPO</span><h3>Sinuca e mesas</h3><p>Veja quem está jogando e quanto tempo resta.</p></div><button onclick="go('services')">Abrir gestão →</button></div><div id="dashboardPool" class="dashboard-pool-grid"><div class="dashboard-empty">Carregando mesas...</div></div></section>
+<section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">MOVIMENTO</span><h3>Pedidos recentes</h3><p>Atualizados automaticamente quando a cozinha avança.</p></div><button onclick="go('orders')">Ver pedidos →</button></div><div id="dashboardOrders" class="dashboard-orders"></div></section></div>
+</section>
+<section id="sales" class="view">
     <div class="attendant-heading"><div><span class="attendant-kicker">PAINEL DE ATENDIMENTO</span><h2>Pedidos em andamento</h2><p>Acompanhe o preparo e saiba quando chamar cada cliente.</p></div><button class="register-order-btn" onclick="openPosModal()">＋ <span>Registrar pedido</span></button></div>
     <section class="home-kitchen attendant-board" aria-label="Acompanhamento dos pedidos">
       <div class="home-kitchen-stats"><div><span class="home-dot prep-dot"></span><b id="homePrepCount">0</b><small>Em preparo</small></div><div><span class="home-dot ready-dot"></span><b id="homeReadyCount">0</b><small>Prontos para retirada</small></div><div><span class="home-dot done-dot"></span><b id="homeDoneCount">0</b><small>Retirados hoje</small></div></div>
@@ -273,8 +317,15 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
     <p class="timed-note">O início, vencimento e renovação são validados pelo horário do banco de dados do Delivro. Encerrar uma utilização antes de completar a hora não gera estorno automático da hora já paga.</p>
   </section>
 </main>
+<aside class="live-rail" id="liveRail" aria-label="Acompanhamento ao vivo">
+<div class="live-rail-head"><div><span class="dashboard-kicker">MONITORAMENTO</span><h2>Operação ao vivo</h2></div><span class="live-indicator"><i></i> AO VIVO</span></div>
+<div class="live-venue"><img src="https://images.unsplash.com/photo-1682409375311-804d36eb754a?auto=format&fit=crop&w=900&q=85" alt="Mesa de bilhar"><div><b>Sinuca</b><span id="livePoolSubtitle">Acompanhamento das mesas</span></div></div>
+<div class="live-mini-stats" id="liveSummary"></div>
+<div class="live-section-head"><b>Mesas agora</b><button onclick="go('services')">Ver todas</button></div><div id="livePoolList" class="live-pool-list"><div class="live-empty">Carregando serviços...</div></div>
+<div class="live-section-head"><b>Pedidos da cozinha</b><button onclick="go('kitchen')">Abrir fila</button></div><div id="liveOrderList" class="live-order-list"></div>
+<div class="live-foot"><span class="live-dot"></span> Atualizado automaticamente</div></aside>
 
-<div class="modal-backdrop" id="timedConfigModal" onclick="if(event.target===this)closeTimedModal('timedConfigModal')">
+<div class="modal-backdrop" id="timedConfigModal onclick="if(event.target===this)closeTimedModal('timedConfigModal')">
   <div class="modal timed-modal" role="dialog" aria-modal="true" aria-labelledby="timedConfigTitle">
     <div class="modal-head"><div><h2 id="timedConfigTitle">Configurar serviço</h2><small class="muted">Cadastre um serviço e a quantidade de recursos disponíveis.</small></div><button class="close" onclick="closeTimedModal('timedConfigModal')">✕</button></div>
     <form id="timedConfigForm">
@@ -363,7 +414,8 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 <div id="poolSetupFields" class="onboard-grid" style="display:none;margin-top:12px"><div class="field"><label>Preço por hora da sinuca (R$)</label><input id="onboardPoolPrice" type="number" min=".01" step=".01" value="30"></div><div class="field"><label>Quantidade de mesas</label><input id="onboardPoolCount" type="number" min="1" max="50" value="2"></div></div></section>
 <section class="onboard-step" data-step="3"><h3>3. Cardápio e equipe</h3><p>O Delivro criará categorias iniciais. Depois, cadastre produtos, preços e fotos em <b>Cardápio e produtos</b> e crie os acessos da equipe no Portal de Gestão.</p><div class="panel"><b>Após concluir, você poderá:</b><ul style="font-size:12px;line-height:2"><li>Registrar pedidos e acompanhar a cozinha</li><li>Cadastrar produtos e categorias</li><li>Controlar caixa e relatórios</li><li>Gerenciar serviços por tempo, se selecionados</li></ul></div><p>Você poderá continuar completando o cadastro depois.</p></section>
 <div id="onboardingError" class="auth-error"></div><div class="onboard-actions"><button type="button" class="onboard-secondary" id="onboardingBack" style="visibility:hidden">Voltar</button><button type="button" class="onboard-primary" id="onboardingNext">Continuar</button></div></form></div></div>
-<div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal"><div class="modal-head"><h2>Crie uma nova senha</h2></div><form id="passwordRecoveryForm"><div class="field"><label>Nova senha</label><input id="recoveryPassword" type="password" minlength="8" required></div><div class="field"><label>Confirme a nova senha</label><input id="recoveryPasswordConfirm" type="password" minlength="8" required></div><button class="primary" type="submit">Salvar nova senha</button></form></div></div><script>
+<div class="modal-backdrop" id="passwordRecoveryModal"><div class="modal"><div class="modal-head"><h2>Crie uma nova senha</h2></div><form id="passwordRecoveryForm"><div class="field"><label>Nova senha</label><input id="recoveryPassword" type="password" minlength="8" required></div><div class="field"><label>Confirme a nova senha</label><input id="recoveryPasswordConfirm" type="password" minlength="8" required></div><button class="primary" type="submit">Salvar nova senha</button></form></div></div><div class="modal-backdrop owner-unlock-backdrop" id="ownerUnlockModal" onclick="if(event.target===this)closeOwnerUnlock()">
+<form class="owner-unlock-card" id="ownerUnlockForm"><span class="dashboard-kicker">ÁREA RESTRITA</span><h2>Voltar para a conta do proprietário</h2><p>Digite a senha do responsável para liberar novamente a gestão completa.</p><label for="ownerUnlockPassword">Senha do proprietário</label><input id="ownerUnlockPassword" type="password" autocomplete="current-password" required placeholder="Digite sua senha"><div class="owner-unlock-error" id="ownerUnlockError" role="alert"></div><div class="owner-unlock-actions"><button type="button" class="owner-cancel" onclick="closeOwnerUnlock()">Continuar como atendente</button><button type="submit" class="owner-confirm" id="ownerUnlockSubmit">Desbloquear gestão</button></div></form></div><script>
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const todayKey=()=>new Date().toLocaleDateString('en-CA');
 const timeNow=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -396,11 +448,7 @@ function toggleSidebar(){
     btn.title=collapsed?'Expandir menu':'Recolher menu';
   }
 }
-function closeMobileSidebar(){
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('mobileScrim').classList.remove('active');
-  if(window.innerWidth<=760)document.getElementById('menuToggle').setAttribute('aria-expanded','false');
-}
+function closeMobileSidebar(){}
 function openPosModal(){
   document.getElementById('posModal').classList.add('open');
   renderCategories();renderProducts();renderCart();
@@ -472,13 +520,14 @@ function openNewShift(){if(!confirm('Abrir novo turno com fundo de R$ 150,00?'))
 function printClose(){window.print()}
 function renderReports(){let all=data.orders,period=document.getElementById('reportPeriod')?.value||'today',orders=period==='today'?all.filter(o=>o.date===todayKey()):all,totalV=orders.reduce((s,o)=>s+o.total,0),avg=orders.length?totalV/orders.length:0;document.getElementById('reportStats').innerHTML=stat('Faturamento',money(totalV),'No período selecionado')+stat('Pedidos',orders.length,'Vendas concluídas')+stat('Ticket médio',money(avg),'Média por pedido');let pays=['Pix','Crédito','Débito','Dinheiro'];document.getElementById('paymentReport').innerHTML=pays.map(p=>{let n=orders.filter(o=>o.payment===p).reduce((s,o)=>s+o.total,0),pct=totalV?n/totalV*100:0;return '<div style="margin:13px 0"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px"><b>'+p+'</b><span>'+money(n)+' · '+pct.toFixed(1)+'%</span></div><div style="height:8px;background:#f0edf5;border-radius:9px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#6842d8,#a58cf0);border-radius:9px"></div></div></div>'}).join('');let map={};orders.forEach(o=>o.items.forEach(i=>{map[i.name]??={qty:0,total:0};map[i.name].qty+=i.qty;map[i.name].total+=i.qty*i.price}));let best=Object.entries(map).sort((a,b)=>b[1].qty-a[1].qty);document.getElementById('bestProducts').innerHTML=best.map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+v.qty+'</td><td><b>'+money(v.total)+'</b></td></tr>').join('')||'<tr><td colspan="3">Sem vendas no período.</td></tr>';document.getElementById('reportOrders').innerHTML=orders.slice().reverse().map(o=>'<tr><td>#'+String(o.id).padStart(3,'0')+'</td><td>'+o.date.split('-').reverse().join('/')+'</td><td>'+o.payment+'</td><td>'+money(o.total)+'</td></tr>').join('')||'<tr><td colspan="4">Sem vendas no período.</td></tr>'}
 function saveSettings(){data.settings.store=document.getElementById('storeName').value.trim()||'Restaurante';data.settings.operator=document.getElementById('operatorName').value.trim()||'Operador';persist();document.getElementById('greeting').textContent='Olá, '+data.settings.operator+'!';toast('Configurações salvas')}
-function init(){renderHomeKitchen();if(window.innerWidth>760&&localStorage.getItem('delivroSidebarCollapsed')==='1'){document.querySelector('.app').classList.add('sidebar-collapsed');document.getElementById('menuToggle').setAttribute('aria-expanded','false');document.getElementById('menuToggle').title='Expandir menu'}document.getElementById('storeName').value=data.settings.store;document.getElementById('operatorName').value=data.settings.operator;renderCategories();renderProducts();renderCart();renderHomeKitchen();renderOrders();renderKitchen();renderCash();renderReports()}
+function init(){renderHomeKitchen();document.getElementById('storeName').value=data.settings.store;document.getElementById('operatorName').value=data.settings.operator;renderCategories();renderProducts();renderCart();renderHomeKitchen();renderOrders();renderKitchen();renderCash();renderReports();renderDashboard();renderLiveRail()}
 
 const SUPABASE_URL="https://fthcrjajmgununadfxbs.supabase.co";
 const SUPABASE_KEY="sb_publishable_vN6lPxhz16wVjCnRdbyVlw_amunLmpA";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,currentRestaurant=null,currentMembership=null,restaurantId=null,cloudCategories=[],cashSessionId=null,cloudChannel=null,cloudReady=false,restaurantSetupComplete=false,onboardingStep=1;
+let currentUser=null,currentRestaurant=null,currentMembership=null,restaurantId=null,cloudCategories=[],cashSessionId=null,cloudChannel=null,cloudReady=false,restaurantSetupComplete=false,onboardingStep=1,operatorMode="owner";
 const categoryEmoji={"Lanches":"🍔","Pratos":"🍽️","Bebidas":"🥤","Porções":"🍟","Sobremesas":"🍰"};
+const categoryPhoto={"Lanches":"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=85","Pratos":"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=85","Bebidas":"https://images.unsplash.com/photo-1513558161293-cdaf765edfd47?auto=format&fit=crop&w=700&q=85","Porções":"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=700&q=85","Sobremesas":"https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=85"};
 const roleNames={owner:"Responsável",manager:"Gerente",attendant:"Atendente",kitchen:"Cozinha"};
 const authErr=msg=>{const el=document.getElementById("authError");el.textContent=msg;el.style.display="block"};
 const authClear=()=>{const el=document.getElementById("authError");el.textContent="";el.style.display="none"};
@@ -488,17 +537,34 @@ function mapPayment(method){return ({pix:"Pix",credit:"Crédito",debit:"Débito"
 function mapPaymentMethod(method){return ({Pix:"pix",Crédito:"credit",Débito:"debit",Dinheiro:"cash",Vale:"voucher",Outro:"other"})[method]||"other"}
 function mapOrderType(type){return type==="Mesa"?"table":type==="Retirada"?"pickup":type==="Delivery"?"delivery":"counter"}
 function dateKey(date){const d=new Date(date);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-function roleCanManage(){return ["owner","manager"].includes(currentMembership?.role)}
-function roleCanAttend(){return ["owner","manager","attendant"].includes(currentMembership?.role)}
+function effectiveRole(){return currentMembership?.role==="owner"&&operatorMode==="attendant"?"attendant":(currentMembership?.role||"")}
+function roleCanManage(){return ["owner","manager"].includes(effectiveRole())}
+function roleCanAttend(){return ["owner","manager","attendant"].includes(effectiveRole())}
 function applyRoleUI(){
- const role=currentMembership?.role||"";
- document.querySelectorAll('.nav button[data-view="sales"],.nav button[data-view="orders"],.nav button[data-view="cash"]').forEach(el=>el.style.display=role==="kitchen"?"none":"");
+ const role=effectiveRole();
+ document.querySelectorAll('.nav button[data-view="sales"],.nav button[data-view="orders"],.nav button[data-view="cash"],.nav button[data-view="dashboard"]').forEach(el=>el.style.display=role==="kitchen"?"none":"");
  document.querySelectorAll('.nav button[data-view="products"],.nav button[data-view="reports"],.nav button[data-view="settings"]').forEach(el=>el.style.display=roleCanManage()?"":"none");
  const management=document.querySelector(".management-nav");if(management)management.style.display=["owner","manager","attendant"].includes(role)?"":"none";
  const promo=document.querySelector(".promo");if(promo)promo.style.display=roleCanManage()?"":"none";
- const op=document.querySelector(".operator");if(op){const n=currentMembership?.display_name||currentUser?.email||"Operador";op.querySelector("b").textContent=n;op.querySelector("small").textContent=(roleNames[role]||"Equipe")+" · "+(currentRestaurant?.name||"Restaurante");op.querySelector(".avatar").textContent=n.slice(0,2).toUpperCase()}
+ const op=document.querySelector(".operator");if(op){const n=currentMembership?.display_name||currentUser?.email||"Operador";op.querySelector("b").textContent=operatorMode==="attendant"?"Modo atendente":n;op.querySelector("small").textContent=(operatorMode==="attendant"?"Acesso operacional":(roleNames[role]||"Equipe"))+" · "+(currentRestaurant?.name||"Restaurante");op.querySelector(".avatar").textContent=operatorMode==="attendant"?"AT":n.slice(0,2).toUpperCase()}
  const timedConfigButton=document.getElementById("timedConfigButton");if(timedConfigButton)timedConfigButton.style.display=roleCanManage()?"":"none";
- if(role==="kitchen")go("kitchen");else go("sales");
+ const modeLabel=operatorMode==="attendant"?"Voltar para conta do proprietário":"Mudar para conta do atendente";
+ ["modeSwitchBtn","modeSwitchTop"].forEach(id=>{const el=document.getElementById(id);if(el){el.style.display=currentMembership?.role==="owner"?"":"none";el.textContent=modeLabel}});
+ const greet=document.getElementById("greeting");if(greet&&operatorMode==="attendant")greet.textContent="Atendimento · "+(currentRestaurant?.name||"Restaurante");
+ if(role==="kitchen")go("kitchen");else if(role==="owner")go("dashboard");else go("sales");
+}
+function switchOperatorMode(){
+ if(currentMembership?.role!=="owner"){toast("Somente o proprietário pode alternar este modo.");return}
+ if(operatorMode==="owner"){operatorMode="attendant";sessionStorage.setItem("delivroOperatorMode_"+restaurantId,"attendant");applyRoleUI();toast("Modo atendente ativado. A gestão fica bloqueada nesta tela.");return}
+ document.getElementById("ownerUnlockError").style.display="none";document.getElementById("ownerUnlockPassword").value="";document.getElementById("ownerUnlockModal").classList.add("open");setTimeout(()=>document.getElementById("ownerUnlockPassword")?.focus(),60);
+}
+function closeOwnerUnlock(){document.getElementById("ownerUnlockModal")?.classList.remove("open")}
+async function unlockOwnerMode(event){
+ event.preventDefault();const btn=document.getElementById("ownerUnlockSubmit"),err=document.getElementById("ownerUnlockError"),password=document.getElementById("ownerUnlockPassword").value;
+ btn.disabled=true;btn.textContent="Verificando...";err.style.display="none";
+ try{const {data,error}=await sb.auth.signInWithPassword({email:currentUser?.email,password});if(error)throw error;if(!data.user||data.user.id!==currentUser.id)throw new Error("A senha não corresponde à conta do proprietário conectada.");currentUser=data.user;operatorMode="owner";sessionStorage.removeItem("delivroOperatorMode_"+restaurantId);closeOwnerUnlock();applyRoleUI();toast("Gestão do proprietário desbloqueada.")}
+ catch(error){err.textContent=error.message||"Não foi possível validar a senha.";err.style.display="block"}
+ finally{btn.disabled=false;btn.textContent="Desbloquear gestão"}
 }
 function showLogin(message){
  document.body.classList.remove("authenticated");
@@ -549,8 +615,8 @@ async function loadCloudData(){
 function subscribeRealtime(){
  if(cloudChannel)sb.removeChannel(cloudChannel);
  cloudChannel=sb.channel("delivro-"+restaurantId)
-  .on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders();renderReports()}).catch(e=>toast("Falha ao atualizar pedidos: "+e.message)))
-  .on("postgres_changes",{event:"*",schema:"public",table:"order_items",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders()}).catch(()=>{}))
+  .on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders();renderReports();renderDashboard();renderLiveRail()}).catch(e=>toast("Falha ao atualizar pedidos: "+e.message)))
+  .on("postgres_changes",{event:"*",schema:"public",table:"order_items",filter:"restaurant_id=eq."+restaurantId},()=>refreshCloudOrders().then(()=>{renderHomeKitchen();renderKitchen();renderOrders();renderDashboard();renderLiveRail()}).catch(()=>{}))
   .on("postgres_changes",{event:"*",schema:"public",table:"products",filter:"restaurant_id=eq."+restaurantId},()=>loadCloudProducts().then(()=>{renderProducts();renderProductTable()}).catch(()=>{}))
   .on("postgres_changes",{event:"*",schema:"public",table:"resource_sessions",filter:"restaurant_id=eq."+restaurantId},()=>loadTimedServices().catch(()=>{}))
   .on("postgres_changes",{event:"*",schema:"public",table:"service_resources",filter:"restaurant_id=eq."+restaurantId},()=>loadTimedServices().catch(()=>{}))
@@ -574,7 +640,7 @@ async function bootDelivro(){
   const {data:members,error:memberError}=await sb.from("restaurant_members").select("id,restaurant_id,role,status,display_name").eq("user_id",user.id).eq("status","active");
   if(memberError)throw memberError;
   if(!members?.length){await sb.auth.signOut();showLogin("Esta conta não possui um restaurante ativo vinculado. Fale com o responsável.");return}
-  currentMembership=members[0];restaurantId=currentMembership.restaurant_id;
+  currentMembership=members[0];restaurantId=currentMembership.restaurant_id;operatorMode=currentMembership.role==="owner"&&sessionStorage.getItem("delivroOperatorMode_"+restaurantId)==="attendant"?"attendant":"owner";
   const [restRes,accessRes]=await Promise.all([
    sb.from("restaurants").select("id,name,slug,status").eq("id",restaurantId).maybeSingle(),
    sb.functions.invoke("delivro-admin",{body:{action:"check_restaurant_access",restaurant_id:restaurantId}})
@@ -591,7 +657,7 @@ async function bootDelivro(){
   applyRoleUI();
   init();
   if(currentMembership.role==="owner"&&!restaurantSetupComplete)openOnboarding();
-  document.getElementById("greeting").textContent="Olá, "+(currentMembership.display_name||"equipe")+"!";
+  document.getElementById("greeting").textContent=operatorMode==="attendant"?"Atendimento · "+(currentRestaurant?.name||"Restaurante"):"Olá, "+(currentMembership.display_name||"equipe")+"!";
   subscribeRealtime();
   if(roleCanAttend())loadTimedServices().catch(e=>console.error("Delivro timed services:",e));
  }catch(err){console.error(err);showLogin("Não foi possível abrir o restaurante: "+(err.message||"erro de conexão"))}
@@ -623,13 +689,14 @@ sb.auth.onAuthStateChange((event)=>{
 function logoutDelivro(){sb.auth.signOut();showLogin()}
 function persist(){/* Os dados operacionais agora são gravados no Supabase. */}
 function go(id){
- const role=currentMembership?.role||"";
- const allowed=role==="kitchen"?["kitchen"]:role==="attendant"?["sales","kitchen","orders","cash","services"]:["sales","kitchen","orders","products","cash","services","reports","settings"];
+ const role=effectiveRole();
+ const allowed=role==="kitchen"?["kitchen"]:role==="attendant"?["sales","kitchen","orders","cash","services"]:["dashboard","sales","kitchen","orders","products","cash","services","reports","settings"];
  if(!allowed.includes(id)){toast("Seu perfil não tem acesso a esta área.");return}
  if(id!=="sales"&&document.getElementById("posModal")?.classList.contains("open"))closePosModal();
  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
  closeMobileSidebar();
+ if(id==="dashboard")renderDashboard();
  if(id==="orders")renderOrders();if(id==="kitchen")renderKitchen();if(id==="products")renderProductTable();if(id==="cash")renderCash();if(id==="reports")renderReports();if(id==="services")loadTimedServices().catch(e=>toast("Falha ao carregar serviços: "+e.message));
 }
 function renderCategories(){
@@ -639,7 +706,7 @@ function renderCategories(){
 function renderProducts(){
  let q=(document.getElementById("search")?.value||"").toLowerCase();
  let list=data.products.filter(p=>(category==="Todos"||p.cat===category)&&p.name.toLowerCase().includes(q)&&p.available!==false);
- document.getElementById("productsGrid").innerHTML=list.map(p=>'<article class="product"><div class="food-photo" style="background:'+p.bg+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':p.emoji)+'</div><div class="product-info"><h4>'+esc(p.name)+'</h4><div class="stars">★★★★★</div><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add" onclick="addCart(\''+p.id+'\')" aria-label="Adicionar '+esc(p.name)+'">＋</button></div></div></article>').join("")||'<p style="color:#999;font-size:11px">Nenhum produto cadastrado. Abra Cardápio e produtos para criar o cardápio deste restaurante.</p>';
+ document.getElementById("productsGrid").innerHTML=list.map(p=>'<article class="product"><div class="food-photo" style="background:'+p.bg+'">'+'<img src="'+esc(p.image||categoryPhoto[p.cat]||categoryPhoto["Lanches"])+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.onerror=null;this.src=categoryPhoto[\'Lanches\']">'+'</div><div class="product-info"><h4>'+esc(p.name)+'</h4><div class="stars">★★★★★</div><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="add" onclick="addCart(\''+p.id+'\')" aria-label="Adicionar '+esc(p.name)+'">＋</button></div></div></article>').join("")||'<p style="color:#999;font-size:11px">Nenhum produto cadastrado. Abra Cardápio e produtos para criar o cardápio deste restaurante.</p>';
 }
 function addCart(id){let p=data.products.find(x=>String(x.id)===String(id));if(!p)return;let item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({...p,qty:1});renderCart()}
 function changeQty(id,delta){let x=cart.find(p=>String(p.id)===String(id));if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(p=>String(p.id)!==String(id));renderCart()}
@@ -837,6 +904,25 @@ function timedFormat(ms) {
   return (hours ? String(hours).padStart(2,"0") + ":" : "") +
     String(minutes).padStart(2,"0") + ":" + String(seconds).padStart(2,"0");
 }
+function getTimedResources(){return timedServices.flatMap(service=>(service.resources||[]).map(resource=>({...resource,service})))}
+function poolResourceState(resource){const session=resource.session,remaining=session?timedRemaining(session.paid_until):0,expired=!!session&&(session.status==="awaiting_payment"||remaining<=0),running=!!session&&!expired&&session.status==="active",maintenance=resource.status==="maintenance"&&!session;return {session,remaining,expired,running,maintenance,label:maintenance?"MANUTENÇÃO":expired?"TEMPO ENCERRADO":running?"EM UTILIZAÇÃO":"DISPONÍVEL",clock:session?(expired?"00:00":timedFormat(remaining)):"—"}}
+function poolActionHtml(resource,service){const st=poolResourceState(resource),session=st.session;if(st.maintenance)return '<button class="live-pool-action" disabled>Em manutenção</button>';if(st.expired&&session)return '<button class="live-pool-action pay" onclick="openTimedRenew(\''+session.id+'\',\''+esc(resource.name)+'\','+Number(session.hourly_price||service.hourly_price)+')">Receber + liberar 1 hora</button>';if(st.running)return '<button class="live-pool-action" onclick="go(\'services\')">Acompanhar sessão</button>';return '<button class="live-pool-action" onclick="openTimedStart(\''+resource.id+'\')">Iniciar com pagamento</button>'}
+function renderPoolTile(resource,service){const st=poolResourceState(resource),session=st.session,participant=(session?.participants||[]).map(p=>p.participant_name).filter(Boolean).join(", ");return '<article class="dashboard-pool-tile '+(st.expired?"expired":"")+'"><h4>'+esc(resource.name)+'</h4><p>'+esc(service.name)+' · '+st.label+'</p><strong>'+st.clock+'</strong><p>'+esc(participant||(st.running?"Sessão em andamento":st.expired?"Aguardando novo pagamento":st.maintenance?"Indisponível":timedMoney(service.hourly_price)+" / hora"))+'</p>'+poolActionHtml(resource,service)+'</article>'}
+function renderDashboard(){
+ const root=document.getElementById("dashboardStats");if(!root)return;
+ const today=data.orders.filter(o=>o.date===todayKey()&&o.status!=="Cancelado"),revenue=today.reduce((sum,o)=>sum+Number(o.total||0),0),prep=today.filter(o=>o.status==="Em preparo").length,ready=today.filter(o=>o.status==="Pronto para retirada").length,resources=getTimedResources(),active=resources.filter(r=>poolResourceState(r).running).length,awaiting=resources.filter(r=>poolResourceState(r).expired).length;
+ root.innerHTML=[["Vendas de hoje",money(revenue),"Pedidos não cancelados"],["Pedidos hoje",String(today.length),"Movimento registrado"],["Na cozinha",String(prep+ready),prep+" em preparo · "+ready+" prontos"],["Mesas em uso",String(active+awaiting),awaiting+" aguardando pagamento"]].map(x=>'<article class="dashboard-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><em>'+x[2]+'</em></article>').join("");
+ const pool=document.getElementById("dashboardPool");if(pool)pool.innerHTML=resources.length?resources.map(r=>renderPoolTile(r,r.service)).join(""):'<div class="dashboard-empty">Nenhuma mesa cadastrada ainda. Configure a sinuca para acompanhar tempo, pagamentos e disponibilidade por aqui.</div>';
+ const orders=document.getElementById("dashboardOrders");if(orders){const recent=data.orders.filter(o=>o.status!=="Cancelado").slice().reverse().slice(0,6);orders.innerHTML=recent.length?recent.map(o=>'<div class="dashboard-order"><div><b>'+esc(o.pickupCode||("#"+o.id))+' · '+esc(o.customer||"Cliente sem nome")+'</b><small>'+esc(o.status||"Em preparo")+' · '+esc(o.time||"")+'</small></div><strong>'+money(o.total)+'</strong></div>').join(""):'<div class="dashboard-empty">Nenhum pedido registrado hoje.</div>'}
+}
+function renderLiveRail(){
+ const summary=document.getElementById("liveSummary");if(!summary)return;
+ const resources=getTimedResources(),active=resources.filter(r=>poolResourceState(r).running).length,awaiting=resources.filter(r=>poolResourceState(r).expired).length,today=data.orders.filter(o=>o.date===todayKey()&&o.status!=="Cancelado"),prep=today.filter(o=>o.status==="Em preparo").length,ready=today.filter(o=>o.status==="Pronto para retirada").length;
+ summary.innerHTML='<div class="live-mini-stat"><strong>'+active+'</strong><small>Em uso</small></div><div class="live-mini-stat"><strong>'+awaiting+'</strong><small>Pagamento</small></div><div class="live-mini-stat"><strong>'+(prep+ready)+'</strong><small>Pedidos ativos</small></div>';
+ const subtitle=document.getElementById("livePoolSubtitle");if(subtitle)subtitle.textContent=resources.length+" mesa(s) monitorada(s)";
+ const list=document.getElementById("livePoolList");if(list)list.innerHTML=resources.length?resources.map(resource=>{const st=poolResourceState(resource),session=st.session,cls=st.expired?"expired":st.running?"busy":st.maintenance?"maintenance":"",meta=(session?.participants||[]).map(p=>p.participant_name).filter(Boolean).join(", ")||(st.expired?"Pagamento pendente":st.running?"Sessão em andamento":st.maintenance?"Em manutenção":timedMoney(resource.service.hourly_price)+" / hora");return '<article class="live-pool-card '+(st.expired?"expired":"")+'"><div class="live-pool-top"><div><div class="live-pool-name">'+esc(resource.name)+'</div><div class="live-pool-service">'+esc(resource.service.name)+'</div></div><span class="live-pool-state '+cls+'">'+st.label+'</span></div><div class="live-pool-clock">'+st.clock+'</div><div class="live-pool-meta">'+esc(meta)+'</div>'+poolActionHtml(resource,resource.service)+'</article>'}).join(""):'<div class="live-empty">Nenhum serviço por tempo cadastrado. Configure as mesas para acompanhar tudo aqui.</div>';
+ const orderList=document.getElementById("liveOrderList");if(orderList){const live=data.orders.filter(o=>o.status==="Em preparo"||o.status==="Pronto para retirada").slice().reverse().slice(0,4);orderList.innerHTML=live.length?live.map(o=>'<div class="live-order-card"><div><b>'+esc(o.pickupCode||("Pedido #"+o.id))+'</b><small>'+esc(o.customer||"Cliente")+" · "+esc(o.time||"")+'</small></div><span class="live-order-pill">'+esc(o.status)+'</span></div>').join(""):'<div class="live-empty">Nenhum pedido na fila da cozinha.</div>'}
+}
 function closeTimedModal(id) {
   document.getElementById(id)?.classList.remove("open");
 }
@@ -977,6 +1063,7 @@ function renderTimedResources() {
     : "";
   if (!timedServices.length) {
     root.innerHTML = '<div class="timed-empty">Nenhum serviço por tempo cadastrado.<br>Use “Configurar serviço” para cadastrar sinuca, videogame, karaokê ou espaço reservado.</div>';
+    renderDashboard();renderLiveRail();
     return;
   }
   root.innerHTML = timedServices.map(service => {
@@ -1010,6 +1097,8 @@ function renderTimedResources() {
       (roleCanManage() ? '<button class="timed-edit" onclick="openTimedServiceConfig(\''+service.id+'\')">Editar</button>' : '') +
       '</div><div class="timed-grid">'+(cards || '<div class="timed-empty">Este serviço ainda não possui recursos cadastrados.</div>')+'</div></section>';
   }).join("");
+  renderDashboard();
+  renderLiveRail();
 }
 async function loadTimedServices() {
   if (!restaurantId || !roleCanAttend()) return;
@@ -1049,9 +1138,12 @@ async function syncTimedExpiryIfNeeded() {
 document.getElementById("timedConfigForm").addEventListener("submit", saveTimedService);
 document.getElementById("timedStartForm").addEventListener("submit", submitTimedStart);
 document.getElementById("timedRenewForm").addEventListener("submit", submitTimedRenew);
+document.getElementById("ownerUnlockForm").addEventListener("submit", unlockOwnerMode);
 if (!timedTicker) timedTicker = setInterval(() => {
   if (!restaurantId || !roleCanAttend()) return;
-  if (document.getElementById("services")?.classList.contains("active")) renderTimedResources();
+  renderTimedResources();
+  renderDashboard();
+  renderLiveRail();
   syncTimedExpiryIfNeeded();
 }, 1000);
 
