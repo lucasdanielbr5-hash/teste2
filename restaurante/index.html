@@ -138,6 +138,15 @@ main{padding:27px 28px 40px;min-width:0}.topbar{display:flex;align-items:center;
 .home-ticket-actions .home-ready-action:hover{background:#106b44}
 .home-ticket-actions .home-detail-action{background:#f0edf5;color:#5d536b}
 @media(max-width:760px){.home-ticket-actions{width:100%}.home-ticket-actions button{flex:1}}
+
+/* PDV integrado: registrar pedido direto na tela Atendimento */
+.pos-inline{display:block!important;position:relative!important;inset:auto!important;background:transparent!important;padding:0!important;z-index:auto!important;overflow:visible!important}
+.pos-inline .pos-modal{width:100%;height:auto;min-height:calc(100vh - 170px);max-height:none;border-radius:18px;box-shadow:none;border:1px solid var(--line);overflow:visible}
+.pos-inline .pos-workspace{overflow:visible;min-height:620px;flex:1}
+.pos-inline .pos-catalog{overflow:visible}
+.pos-inline .pos-workspace .rightbar{position:sticky;top:16px;height:max-content;max-height:calc(100vh - 32px);border:0;border-left:1px solid var(--line);border-radius:0 18px 18px 0}
+.pos-inline .pos-workspace .cart-list{max-height:340px;overflow:auto}
+@media(max-width:760px){.pos-inline .pos-modal{min-height:0}.pos-inline .pos-workspace{grid-template-columns:1fr;min-height:0;overflow:visible}.pos-inline .pos-workspace .rightbar{position:relative;top:auto;max-height:none;border-left:0;border-top:1px solid var(--line);border-radius:0 0 18px 18px}.pos-inline .pos-workspace .cart-list{max-height:220px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -248,12 +257,24 @@ main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.
 <div class="dashboard-grid"><section class="dashboard-panel" id="dashboardPoolPanel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">SERVIÇOS POR TEMPO</span><h3>Sinuca e mesas</h3><p>Veja quem está jogando e quanto tempo resta.</p></div><button onclick="go('services')">Abrir gestão →</button></div><div id="dashboardPool" class="dashboard-pool-grid"><div class="dashboard-empty">Carregando mesas...</div></div></section>
 <section class="dashboard-panel"><div class="dashboard-panel-head"><div><span class="dashboard-kicker">MOVIMENTO</span><h3>Pedidos recentes</h3><p>Movimento atualizado automaticamente.</p></div><button onclick="go('orders')">Ver pedidos →</button></div><div id="dashboardOrders" class="dashboard-orders"></div></section></div>
 </section>
-<section id="sales" class="view">
-    <div class="attendant-heading"><div><span class="attendant-kicker">PAINEL DE ATENDIMENTO</span><h2>Pedidos em andamento</h2><p>Acompanhe o preparo e saiba quando chamar cada cliente.</p></div><button class="register-order-btn" onclick="openPosModal()">＋ <span>Registrar pedido</span></button></div>
-    <section class="home-kitchen attendant-board" aria-label="Acompanhamento dos pedidos">
-      <div class="home-kitchen-stats"><div><span class="home-dot prep-dot"></span><b id="homePrepCount">0</b><small>Em preparo</small></div><div><span class="home-dot ready-dot"></span><b id="homeReadyCount">0</b><small>Prontos para retirada</small></div><div><span class="home-dot done-dot"></span><b id="homeDoneCount">0</b><small>Retirados hoje</small></div></div>
-      <div class="home-kitchen-columns"><div><div class="home-lane-title">EM PREPARO <span id="homePrepLabel">0</span></div><div id="homePreparing" class="home-ticket-list"></div></div><div><div class="home-lane-title">PRONTOS PARA RETIRADA <span id="homeReadyLabel">0</span></div><div id="homeReady" class="home-ticket-list"></div></div></div>
-    </section>
+<section id="sales" class="view"><div class="attendant-heading"><div><span class="attendant-kicker">PONTO DE VENDA</span><h2>Registrar pedido</h2><p>Escolha os produtos à esquerda e finalize o recebimento no painel do pedido.</p></div></div><div class="pos-inline" id="posModal">
+  <div class="pos-modal" role="region" aria-label="Registrar pedido">
+    <div class="pos-modal-head"><div><span class="attendant-kicker">NOVO ATENDIMENTO</span><h2>Monte o pedido</h2><p>1. Escolha os produtos · 2. Confira os itens · 3. Receba o pagamento.</p></div><span class="flow-live">CAIXA DE ATENDIMENTO</span></div>
+    <div class="pos-workspace">
+      <section class="pos-catalog"><div class="pos-catalog-tools"><div class="pos-search"><span>⌕</span><input id="search" placeholder="Buscar produto no cardápio..." oninput="renderProducts()"></div><span class="catalog-hint">Selecione os itens para adicionar ao pedido</span></div><div class="section-head"><h3>Cardápio</h3><button onclick="filterCategory('Todos')">Ver todas</button></div><div class="categories" id="categories"></div><div class="products" id="productsGrid"></div></section>
+      <aside class="rightbar">
+  <div class="right-head"><h2>Pedido atual</h2><span class="order-id" id="orderId">#001</span></div>
+  <div class="order-type"><button class="active" onclick="setType(this,'Mesa')">◫ Mesa</button><button onclick="setType(this,'Balcão')">▣ Balcão</button><button onclick="setType(this,'Retirada')">↗ Retirada</button></div>
+  <div class="customer"><input id="customerName" placeholder="Nome do cliente (opcional)"><input id="customerWhatsApp" type="tel" inputmode="tel" placeholder="WhatsApp com DDD"></div>
+  <div class="cart-list" id="cartList"><div class="empty">Seu pedido está vazio.<br>Adicione produtos do cardápio.</div></div>
+  <div class="totals"><div class="total-row"><span>Subtotal</span><b id="subtotal">R$ 0,00</b></div><div class="total-row"><span>Desconto</span><b id="discountValue">R$ 0,00</b></div><div class="total-row grand"><span>Total</span><b id="grandTotal">R$ 0,00</b></div></div>
+  <div class="discount"><input id="discountInput" type="number" min="0" step=".01" placeholder="Desconto em R$"><button onclick="applyDiscount()">Aplicar</button></div>
+  <button class="checkout" onclick="openPayment()">Ir para pagamento →</button><button class="clear" onclick="clearCart()">Limpar pedido</button><div class="hint">Pedido local · Não enviado à cozinha</div>
+</aside>
+    </div>
+  </div>
+</div>
+</div></section>
   </section>
   <section id="orders" class="view"><h2 class="page-title">Pedidos</h2><p class="page-sub">Acompanhe as vendas registradas neste caixa.</p><div class="stats" id="orderStats"></div><div class="panel"><div class="section-head"><h3>Últimos pedidos</h3><button onclick="renderOrders()">Atualizar</button></div><div class="table-wrap"><table class="table"><thead><tr><th>PEDIDO</th><th>HORÁRIO</th><th>ITENS</th><th>PAGAMENTO</th><th>TOTAL</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div></section>
   <section id="kitchen" class="view">
@@ -364,13 +385,13 @@ main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.
 </div>
 <div class="mobile-scrim" id="mobileScrim" onclick="closeMobileSidebar()"></div><div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuide()"><div class="modal guide-modal"><div class="modal-head"><div><h2>Como operar o Delivro</h2><small class="guide-intro">Um passo a passo simples para o atendimento fluir, inclusive nos horários de movimento.</small></div><button class="close" onclick="closeGuide()" aria-label="Fechar guia">✕</button></div>
     <div class="guide-steps">
-      <article class="guide-step"><span>01</span><div><b>Registre o pedido</b><p>Na tela Atendimento, clique em “Registrar pedido”. O catálogo e o caixa aparecem juntos em uma janela.</p><button onclick="closeGuide();openPosModal()">Registrar pedido →</button></div></article>
+      <article class="guide-step"><span>01</span><div><b>Registre o pedido</b><p>Abra Atendimento. O cardápio e o pedido ficam na mesma tela.</p><button onclick="closeGuide();go("sales")">Registrar pedido →</button></div></article>
       <article class="guide-step"><span>02</span><div><b>Confira e receba</b><p>No painel do pedido, ajuste quantidades, informe o cliente, confira o total e clique em “Ir para pagamento”. Nesta demonstração, nenhuma cobrança real é feita.</p><button onclick="closeGuide();openPosModal()">Abrir caixa →</button></div></article>
       <article class="guide-step"><span>03</span><div><b>Acompanhe a cozinha</b><p>Depois do pagamento, o pedido aparece em “Em preparo”. Quando a cozinha terminar, use “Prato pronto · liberar chamada”.</p><button onclick="closeGuide();go('kitchen')">Abrir preparação e retirada →</button></div></article>
       <article class="guide-step"><span>04</span><div><b>Avise e confirme a entrega</b><p>Na coluna “Prontos para retirada”, chame o cliente pelo WhatsApp. Depois que o pedido for entregue, confirme a retirada para concluir o atendimento.</p><button onclick="closeGuide();go('kitchen')">Ver pedidos da cozinha →</button></div></article>
       <article class="guide-step"><span>05</span><div><b>Controle o turno</b><p>Use “Controle de caixa” para conferir entradas, registrar suprimentos ou sangrias e fechar o turno ao final da operação.</p><button onclick="closeGuide();go('cash')">Abrir controle de caixa →</button></div></article>
     </div>
-    <p class="guide-note"><b>Dica para horário de pico:</b> mantenha a tela Atendimento aberta. Use “Registrar pedido” para cada nova venda e acompanhe os pedidos na fila. Não confirme a retirada antes de entregar o pedido ao cliente.</p>
+    <p class="guide-note"><b>Dica para horário de pico:</b> mantenha a tela Atendimento aberta. Use a própria tela Atendimento para cada nova venda e acompanhe os pedidos em Pedidos ou na Cozinha. Não confirme a retirada antes de entregar o pedido ao cliente.</p>
   </div></div>
 <div class="modal-backdrop" id="paymentModal"><div class="modal"><div class="modal-head"><h2>Finalizar pedido</h2><button class="close" onclick="closeModal()">✕</button></div><div class="modal-total"><span>Total do pedido</span><span id="payTotal">R$ 0,00</span></div><div class="field"><label>Como será recebido?</label><div class="pay-options"><button class="pay-option selected" data-pay="Pix" onclick="selectPay(this)"><b>PIX</b></button><button class="pay-option" data-pay="Crédito" onclick="selectPay(this)"><b>Crédito</b></button><button class="pay-option" data-pay="Débito" onclick="selectPay(this)"><b>Débito</b></button><button class="pay-option" data-pay="Dinheiro" onclick="selectPay(this)"><b>Dinheiro</b></button><button class="pay-option" id="fiadoPayOption" data-pay="Fiado" onclick="selectPay(this)" style="display:none"><b>Fiado</b><small>Receber depois</small></button></div></div><div id="paymentDetails"></div><button class="checkout" id="confirmPay" onclick="confirmPayment()">Confirmar recebimento</button></div></div>
 <div class="modal-backdrop" id="successModal"><div class="modal success-modal"><div class="modal-head"><h2>Pedido registrado</h2><button class="close" onclick="finishSale()">×</button></div><div class="ticket-card"><small>SENHA DE RETIRADA</small><strong id="successPickupCode">DL-001</strong><p id="successCustomer">Pedido confirmado. Aguarde o chamado para retirar no balcão.</p></div><p class="success-copy">Como deseja compartilhar os dados com o cliente?</p><button class="whatsapp-btn" onclick="sendSaleReceipt(lastSaleId)"><span class="wa-label">WA</span><span><b>Enviar recibo pelo WhatsApp</b><small>Itens, valores e forma de pagamento</small></span><span class="wa-arrow">↗</span></button><button class="whatsapp-btn secondary" onclick="sendPickupCode(lastSaleId)"><span class="wa-label">WA</span><span><b>Enviar senha de retirada</b><small>O cliente recebe o código do pedido</small></span><span class="wa-arrow">↗</span></button><button class="checkout" style="margin-top:12px" onclick="finishSale()">Concluir atendimento</button></div></div>
@@ -419,15 +440,11 @@ function toggleSidebar(){
   }
 }
 function closeMobileSidebar(){}
-function openPosModal(){
-  document.getElementById('posModal').classList.add('open');
-  renderCategories();renderProducts();renderCart();
-  setTimeout(()=>document.getElementById('search')?.focus(),80);
-}
-function closePosModal(){document.getElementById('posModal').classList.remove('open')}
+function openPosModal(){go('sales');renderCategories();renderProducts();renderCart();document.getElementById('search')?.focus()}
+function closePosModal(){}
 function openGuide(){document.getElementById('guideModal').classList.add('open')}
 function closeGuide(){document.getElementById('guideModal').classList.remove('open')}
-function go(id){if(id!=='sales'&&document.getElementById('posModal')?.classList.contains('open'))closePosModal();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));closeMobileSidebar();if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));closeMobileSidebar();if(id==='orders')renderOrders();if(id==='kitchen')renderKitchen();if(id==='products')renderProductTable();if(id==='cash')renderCash();if(id==='reports')renderReports()}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
 document.getElementById('today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
 document.getElementById('greeting').textContent='Olá, '+(data.settings.operator||'operador')+'!';
@@ -567,7 +584,7 @@ function roleCanManage(){return ["owner","manager"].includes(effectiveRole())}
 function roleCanAttend(){return ["owner","manager","attendant"].includes(effectiveRole())}
 function applyRoleUI(){
  const role=effectiveRole();document.querySelectorAll('.nav button[data-view]').forEach(el=>el.style.display=canOpenView(el.dataset.view)?"":"none");
- const management=document.querySelector(".management-nav");if(management)management.style.display=["owner","manager","attendant"].includes(role)?"":"none";
+ const management=document.querySelector(".management-nav");if(management){const allowed=[...management.querySelectorAll('button[data-view]')].some(el=>canOpenView(el.dataset.view));management.style.display=roleCanManage()||allowed?"":"none";const label=management.querySelector(".side-label");if(label)label.style.display=allowed?"":"none"}
  const promo=document.querySelector(".promo");if(promo)promo.style.display=roleCanManage()?"":"none";
  const op=document.querySelector(".operator");if(op){const n=currentMembership?.display_name||currentUser?.email||"Operador";op.querySelector("b").textContent=operatorMode==="attendant"?"Modo atendente":n;op.querySelector("small").textContent=(operatorMode==="attendant"?"Acesso operacional":(roleNames[role]||"Equipe"))+" · "+(currentRestaurant?.name||"Restaurante");op.querySelector(".avatar").textContent=operatorMode==="attendant"?"AT":n.slice(0,2).toUpperCase()}
  const timedConfigButton=document.getElementById("timedConfigButton");if(timedConfigButton)timedConfigButton.style.display=roleCanManage()&&hasTimedModule()?"":"none";
@@ -582,7 +599,7 @@ function applyRoleUI(){
 }
 function switchOperatorMode(){
  if(currentMembership?.role!=="owner"){toast("Somente o proprietário pode alternar este modo.");return}
- if(operatorMode==="owner"){operatorMode="attendant";sessionStorage.setItem("delivroOperatorMode_"+restaurantId,"attendant");applyRoleUI();toast("Modo atendente ativado. A gestão fica bloqueada nesta tela.");return}
+ if(operatorMode==="owner"){operatorMode="attendant";sessionStorage.setItem("delivroOperatorMode_"+restaurantId,"attendant");applyRoleUI();go("sales");toast("Modo atendente ativado. Só aparecem as funções autorizadas.");return}
  document.getElementById("ownerUnlockError").style.display="none";document.getElementById("ownerUnlockPassword").value="";document.getElementById("ownerUnlockModal").classList.add("open");setTimeout(()=>document.getElementById("ownerUnlockPassword")?.focus(),60);
 }
 function closeOwnerUnlock(){document.getElementById("ownerUnlockModal")?.classList.remove("open")}
