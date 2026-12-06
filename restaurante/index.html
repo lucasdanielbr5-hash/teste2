@@ -365,24 +365,6 @@ main{min-width:0;padding:25px 24px 38px!important}.topbar-left{gap:0!important}.
   </div>
 </div>
 
-<div class="modal-backdrop pos-backdrop" id="posModal" onclick="if(event.target===this)closePosModal()">
-  <div class="pos-modal" role="dialog" aria-modal="true" aria-label="Registrar pedido">
-    <div class="pos-modal-head"><div><span class="attendant-kicker">NOVO ATENDIMENTO</span><h2>Registrar pedido</h2><p>Escolha os produtos e confira o pedido antes de receber.</p></div><button class="close" onclick="closePosModal()" aria-label="Fechar">✕</button></div>
-    <div class="pos-workspace">
-      <section class="pos-catalog"><div class="pos-catalog-tools"><div class="pos-search"><span>⌕</span><input id="search" placeholder="Buscar produto no cardápio..." oninput="renderProducts()"></div><span class="catalog-hint">Selecione os itens para adicionar ao pedido</span></div><div class="section-head"><h3>Cardápio</h3><button onclick="filterCategory('Todos')">Ver todas</button></div><div class="categories" id="categories"></div><div class="products" id="productsGrid"></div></section>
-      <aside class="rightbar">
-  <div class="right-head"><h2>Pedido atual</h2><span class="order-id" id="orderId">#001</span></div>
-  <div class="order-type"><button class="active" onclick="setType(this,'Mesa')">◫ Mesa</button><button onclick="setType(this,'Balcão')">▣ Balcão</button><button onclick="setType(this,'Retirada')">↗ Retirada</button></div>
-  <div class="customer"><input id="customerName" placeholder="Nome do cliente (opcional)"><input id="customerWhatsApp" type="tel" inputmode="tel" placeholder="WhatsApp com DDD"></div>
-  <div class="cart-list" id="cartList"><div class="empty">Seu pedido está vazio.<br>Adicione produtos do cardápio.</div></div>
-  <div class="totals"><div class="total-row"><span>Subtotal</span><b id="subtotal">R$ 0,00</b></div><div class="total-row"><span>Desconto</span><b id="discountValue">R$ 0,00</b></div><div class="total-row grand"><span>Total</span><b id="grandTotal">R$ 0,00</b></div></div>
-  <div class="discount"><input id="discountInput" type="number" min="0" step=".01" placeholder="Desconto em R$"><button onclick="applyDiscount()">Aplicar</button></div>
-  <button class="checkout" onclick="openPayment()">Ir para pagamento →</button><button class="clear" onclick="clearCart()">Limpar pedido</button><div class="hint">Pedido local · Não enviado à cozinha</div>
-</aside>
-    </div>
-  </div>
-</div>
-</div>
 <div class="mobile-scrim" id="mobileScrim" onclick="closeMobileSidebar()"></div><div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuide()"><div class="modal guide-modal"><div class="modal-head"><div><h2>Como operar o Delivro</h2><small class="guide-intro">Um passo a passo simples para o atendimento fluir, inclusive nos horários de movimento.</small></div><button class="close" onclick="closeGuide()" aria-label="Fechar guia">✕</button></div>
     <div class="guide-steps">
       <article class="guide-step"><span>01</span><div><b>Registre o pedido</b><p>Abra Atendimento. O cardápio e o pedido ficam na mesma tela.</p><button onclick="closeGuide();go("sales")">Registrar pedido →</button></div></article>
